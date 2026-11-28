@@ -1,0 +1,41 @@
+# ============================================================================
+#  THE ONE-LINE INSTALL COMMAND
+# ============================================================================
+#
+#  Copy isp-system-installer-v1.0.zip to the new Ubuntu 22.04 server, then
+#  paste exactly this ONE line as root (or with sudo):
+#
+#      unzip -o isp-system-installer-v1.0.zip -d /opt && sudo bash /opt/isp-system-installer/install.sh
+#
+#  If the ZIP is hosted on a web server, this is also one line:
+#
+#      wget -qO /tmp/isp.zip https://YOUR-HOST/isp-system-installer-v1.0.zip && unzip -oq /tmp/isp.zip -d /opt && sudo bash /opt/isp-system-installer/install.sh
+#
+#  To pass settings without editing a file (still one line):
+#
+#      sudo COMPANY="My ISP Ltd" ADMIN_PASS="ChangeMe123!" ENABLE_SSL=selfsigned bash /opt/isp-system-installer/install.sh
+#
+# ============================================================================
+#  WHAT THAT ONE LINE INSTALLS
+# ============================================================================
+#   Apache 2.4 + mod_php 8.4 + 15 PHP extensions
+#   MySQL 8.0 + 56-table application schema + clean seed data
+#   FreeRADIUS 3.0 (rlm_sql_mysql, NAS from `nas` table, expired-pool policy)
+#   MongoDB 7.0 + Node.js 20 + GenieACS 1.2.13 (bundled, no npm download)
+#   nginx authenticated reverse proxy (NBI :7557, UI :3000)
+#   ISP System PHP application + Integration Keys API + renewal API
+#   7 cron jobs, scoped sudoers rules, all systemd units enabled at boot
+#   All-random credentials (NO license.key — vendor issues keys manually)
+#
+# ============================================================================
+#  AFTER IT FINISHES
+# ============================================================================
+#   Login : http://<SERVER_IP>/isp-system/
+#   LICENSE: PENDING. Send LICENSE_SECRET from the credentials file to the
+#   vendor, then paste the issued key into Settings -> System Info -> License Key.
+#   Only login + System Info work until that is done.
+#   All credentials : /root/isp-system-credentials.txt
+#   Install log     : /var/log/isp-system-install.log
+#   Health check    : sudo bash /opt/isp-system-installer/tools/healthcheck.sh
+#   Manual          : /opt/isp-system-installer/docs/INSTALLATION_GUIDE.html
+# ============================================================================

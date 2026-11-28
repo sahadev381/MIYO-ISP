@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fiber NMS Map - Port Level</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+<style>
+#map { height: 100vh; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<script>
+var map = L.map('map').setView([27.7172, 85.3240], 13);
+
+// Satellite base map
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+    maxZoom: 19
+}).addTo(map);
+
+var fiberLayer = new L.FeatureGroup().addTo(map);
+var markerLayer = new L.LayerGroup().addTo(map);
+
+// Draw control
+var drawControl = new L.Control.Draw({
+    edit: { featureGroup: fiberLayer },
+    draw: { polyline: true, polygon: false, rectangle: false, circle: false, marker: false }
+});
+map.addControl(drawControl);
+
+var fiberLines = [];
+
+// Helper to add device marker and attach port info
+function createDeviceMarker(device, color){
+    let marker = L.circleMarker([device.latitude, device.longitude], {
+        radius:8, color: color, fillColor: color, fillOpacity:0.8
+    }).addTo(markerLayer);
+
+    // store device info for auto-detection
+    marker.options.deviceData = {type:device.type, id:device.id, name:device.name};
+
+    // fetch ports for popup
+    fetch(`http://127.0.0.1:8000/device_ports/${device.type}/${device.id}`)
+    .then(r=>r.json())
+    .then(ports=>{
+        let portHtml = ports.map(p => `<b>${p.port}</b>: ${p.status}`).join("<br>");
+        marker.bindPopup(`<b>${device.type}:</b> ${device.name}<br>${portHtml}`);
+        marker.options.ports = ports;
+    });
+
+    return marker;
+}
+
+// Find nearest device to a latlng
+function findNearestDevice(latlng){
+    let nearest = null;
+    let minDist = Infinity;
+
+    markerLayer.eachLayer(function(marker){
+        let d = latlng.distanceTo(marker.getLatLng());
+        if(d < minDist && d < 50){ // 50m threshold
+            minDist = d;
+            nearest = marker.options.deviceData;
+        }
+    });
+
+    return nearest;
+}
+
+// Load all nodes and fiber links
+function loadNetwork(){
+    markerLayer.clearLayers();
+    fiberLayer.clearLayers();
+    fiberLines.forEach(line => map.removeLayer(line));
+    fiberLines = [];
+
+    // --- OLTs ---
+    fetch('http://127.0.0.1:8000/olts')
+    .then(r=>r.json())
+    .then(data=>data.forEach(o=>{ 
+        createDeviceMarker({...o, type:'OLT'}, 'blue');
+    }));
+
+    // --- Switches ---
+    fetch('http://127.0.0.1:8000/switches')
+    .then(r=>r.json())
+    .then(data=>data.forEach(s=>{
+        createDeviceMarker({...s, type:'Switch'}, 'orange');
+    }));
+
+    // --- Splitters ---
+    fetch('http://127.0.0.1:8000/splitters')
+    .then(r=>r.json())
+    .then(data=>data.forEach(sp=>{
+        createDeviceMarker({...sp, type:'Splitter'}, sp.status==='online'?'purple':'gray');
+    }));
+
+    // --- Customers ---
+    fetch('http://127.0.0.1:8000/customers')
+    .then(r=>r.json())
+    .then(data=>data.forEach(c=>{
+        createDeviceMarker({...c, type:'Customer'}, 'green');
+    }));
+
+    // --- Fiber links ---
+    fetch('http://127.0.0.1:8000/fiber_links')
+    .then(r=>r.json())
+    .then(data=>data.forEach(f=>{
+        if(f.coordinates){
+            let coords = JSON.parse(f.coordinates);
+
+            // get source & dest device ports
+            let sourcePortStatus = f.source_port_status || 'online';
+            let destPortStatus   = f.dest_port_status || 'online';
+
+            let color = (sourcePortStatus==='online' && destPortStatus==='online') ? 'green' : 'red';
+
+            let poly = L.polyline(coords, {color: color, weight:3})
+                .bindPopup(`<b>Fiber Link:</b> ${f.source_type} ${f.source_id} (${f.source_port}) ? ${f.dest_type} ${f.dest_id} (${f.dest_port})<br>Status: ${f.status}`);
+            poly.addTo(fiberLayer);
+            fiberLines.push(poly);
+        }
+    }));
+}
+
+// Initial load
+loadNetwork();
+setInterval(loadNetwork, 30000);
+
+// Save new fiber line
+map.on('draw:created', function(e){
+    var layer = e.layer;
+    fiberLayer.addLayer(layer);
+
+    var coords = layer.getLatLngs();
+
+    // --- Ask user for start and end devices ---
+    let startDevice = prompt("Enter start device type and ID (e.g., OLT-1):");
+    let endDevice   = prompt("Enter end device type and ID (e.g., Switch-2):");
+
+    // Validate input
+    if(!startDevice || !endDevice){
+        alert("Start and end devices are required!");
+        return;
+    }
+
+    let startArr = startDevice.split("-");
+    let endArr   = endDevice.split("-");
+
+    // Ask for ports
+    let startPort = prompt(`Enter start port for ${startDevice}:`);
+    let endPort   = prompt(`Enter end port for ${endDevice}:`);
+
+    fetch('http://127.0.0.1:8000/fiber_links',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            source_type: startArr[0],
+            source_id: parseInt(startArr[1]),
+            source_port: startPort,
+            dest_type: endArr[0],
+            dest_id: parseInt(endArr[1]),
+            dest_port: endPort,
+            coordinates: coords.map(p=>[p.lat,p.lng]),
+            status: "active"
+        })
+    }).then(r=>r.json())
+      .then(d=>console.log("Saved:", d))
+      .catch(err=>console.error(err));
+});
+</script>
+
+</body>
+</html>

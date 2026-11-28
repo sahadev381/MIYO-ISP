@@ -1,0 +1,90 @@
+/* ============================================================================
+   ISP SYSTEM — DESIGN SYSTEM :: UTILITIES
+   Small, single-purpose helpers. If a rule needs a modifier, it belongs in
+   components.css instead of here.
+   ========================================================================= */
+
+/* ── Stack / row / grid ──────────────────────────────────────────────────── */
+.ds-stack   { display: flex; flex-direction: column; gap: var(--ds-space-3); }
+.ds-stack-2 { gap: var(--ds-space-2); }
+.ds-stack-4 { gap: var(--ds-space-4); }
+.ds-stack-6 { gap: var(--ds-space-6); }
+
+.ds-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+.ds-row--between { justify-content: space-between; }
+.ds-row--end     { justify-content: flex-end; }
+.ds-row--nowrap  { flex-wrap: nowrap; }
+.ds-row--top     { align-items: flex-start; }
+
+.ds-grow { flex: 1 1 auto; min-width: 0; }
+.ds-shrink-0 { flex-shrink: 0; }
+
+/* ── Spacing ─────────────────────────────────────────────────────────────── */
+.ds-mt-0 { margin-top: 0 !important; }
+.ds-mt-1 { margin-top: var(--ds-space-1) !important; }
+.ds-mt-2 { margin-top: var(--ds-space-2) !important; }
+.ds-mt-3 { margin-top: var(--ds-space-3) !important; }
+.ds-mt-4 { margin-top: var(--ds-space-4) !important; }
+.ds-mt-6 { margin-top: var(--ds-space-6) !important; }
+.ds-mb-0 { margin-bottom: 0 !important; }
+.ds-mb-2 { margin-bottom: var(--ds-space-2) !important; }
+.ds-mb-3 { margin-bottom: var(--ds-space-3) !important; }
+.ds-mb-4 { margin-bottom: var(--ds-space-4) !important; }
+.ds-mb-6 { margin-bottom: var(--ds-space-6) !important; }
+
+/* ── Typography ──────────────────────────────────────────────────────────── */
+.ds-text-xs  { font-size: var(--ds-text-xs); }
+.ds-text-sm  { font-size: var(--ds-text-sm); }
+.ds-text-base{ font-size: var(--ds-text-base); }
+.ds-text-lg  { font-size: var(--ds-text-lg); }
+.ds-muted    { color: var(--ds-ink-3); }
+.ds-soft     { color: var(--ds-ink-2); }
+.ds-strong   { font-weight: var(--ds-weight-bold); color: var(--ds-ink); }
+.ds-danger-text { color: var(--ds-danger); }
+.ds-success-text{ color: var(--ds-success); }
+.ds-warning-text{ color: var(--ds-warning); }
+.ds-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ds-break { overflow-wrap: anywhere; }
+.ds-mono { font-family: var(--ds-font-data); font-variant-numeric: tabular-nums; }
+
+/* ── Visibility ──────────────────────────────────────────────────────────── */
+.ds-hide { display: none !important; }
+
+.ds-only-sm,
+.ds-only-md { display: none !important; }
+
+@media (max-width: 640px) {
+  .ds-hide-sm { display: none !important; }
+  .ds-only-sm { display: revert !important; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  .ds-hide-md { display: none !important; }
+  .ds-only-md { display: revert !important; }
+}
+
+/* Screen-reader only — used for table captions and icon-button labels */
+.ds-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Misc ────────────────────────────────────────────────────────────────── */
+.ds-divider { height: 1px; background: var(--ds-line); border: 0; margin: var(--ds-space-4) 0; }
+.ds-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ds-radius { border-radius: var(--ds-radius); }
+.ds-full { width: 100%; }

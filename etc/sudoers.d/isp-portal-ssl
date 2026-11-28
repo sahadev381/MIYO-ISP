@@ -1,0 +1,2 @@
+www-data ALL=(root) NOPASSWD: /var/www/html/isp-system/deploy/ssl_apply.sh
+www-data ALL=(root) NOPASSWD: /var/www/html/isp-system/deploy/le_install.sh

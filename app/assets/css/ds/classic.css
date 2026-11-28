@@ -1,0 +1,1172 @@
+/* ============================================================================
+   ISP SYSTEM — CLASSIC THEME :: PHASE 1
+   ----------------------------------------------------------------------------
+   Unified classic UI. Loaded LAST from includes/header.php, after skin.css.
+
+   Strategy (deliberately CSS-only, zero markup changes):
+
+     1. Override the canonical --ds-* tokens at :root / body.dark. Every page
+        already consumes them through the 72 legacy aliases in tokens.css, so
+        the whole product changes colour in one place — including pages whose
+        own <style> blocks sit later in the document, because those blocks
+        reference the variables rather than hardcoding a value.
+
+     2. Neutralise the decorative layer (skin.css) by flattening its gradient,
+        glass, glow, sheen and mesh tokens, then override the few rules that
+        are hardcoded with `body`-prefixed selectors. `body .x` outranks a
+        page-level `.x`, and `!important` is used only where the original also
+        used it.
+
+     3. Give every page one container width and one card/table/button shape.
+
+     4. Add page-level responsive rules on top of the shell's existing
+        navigation breakpoints (shell.css owns the sidebar/drawer geometry).
+
+   Rollback: remove the single <link> in includes/header.php.
+
+   Brand: Classic Navy #1E4E8C. Light is the default; dark is an option.
+   ========================================================================= */
+
+/* ISP_CLASSIC_V1 */
+
+/* ============================================================================
+   1. LIGHT TOKENS — one colour, flat surfaces
+   ========================================================================= */
+:root {
+  color-scheme: light;
+
+  /* Brand ramp — all stops stay in the same navy family */
+  --ds-brand:            #1e4e8c;
+  --ds-brand-hover:      #153c6e;
+  --ds-brand-active:     #0f2f58;
+  --ds-brand-ink:        #ffffff;
+  --ds-brand-soft:       #eaf1f9;
+  --ds-brand-soft-line:  #c9dbef;
+  --ds-brand-2:          #2f6099;
+  --ds-brand-3:          #4a76ab;
+  --ds-accent:           #3e78c4;
+
+  /* Global base reading size — was 0.875rem (12.25px @14px root). */
+  --ds-text-base:        16px;
+
+  /* Flat gradients: legal in both background and background-image, so
+     skin.css's `background-image: var(--ds-grad-brand)` renders as a solid. */
+  --ds-grad-brand:      linear-gradient(135deg, #1e4e8c 0%, #1e4e8c 100%);
+  --ds-grad-brand-soft: linear-gradient(135deg, #eaf1f9 0%, #eaf1f9 100%);
+  --ds-grad-violet:     linear-gradient(135deg, #1e4e8c 0%, #1e4e8c 100%);
+  --ds-grad-cyan:       linear-gradient(135deg, #3e78c4 0%, #3e78c4 100%);
+  --ds-grad-mint:       linear-gradient(135deg, #1e7a52 0%, #1e7a52 100%);
+  --ds-grad-amber:      linear-gradient(135deg, #a86412 0%, #a86412 100%);
+  --ds-grad-rose:       linear-gradient(135deg, #b43535 0%, #b43535 100%);
+  --ds-grad-sheen:      none;
+
+  /* Table band is a plain flat surface now */
+  --ds-grad-table-head:  linear-gradient(95deg, #f3f6fa 0%, #f3f6fa 100%);
+  --ds-table-head-sheen: none;
+  --ds-table-head-rule:  #dce3ec;
+  --ds-table-hover:      #f2f6fb;
+
+  /* No mesh backdrop */
+  --ds-grad-mesh:        none;
+
+  /* Surfaces */
+  --ds-canvas:           #f3f6fa;
+  --ds-surface:          #ffffff;
+  --ds-surface-2:        #f7f9fc;
+  --ds-surface-3:        #eef2f7;
+  --ds-overlay:          rgba(10, 20, 35, 0.48);
+
+  /* Glass becomes an opaque surface; blur off */
+  --ds-glass:            #ffffff;
+  --ds-glass-2:          #f7f9fc;
+  --ds-glass-line:       #dce3ec;
+  --ds-blur:             0px;
+
+  /* Lines */
+  --ds-line:             #dce3ec;
+  --ds-line-soft:        #eaf0f6;
+  --ds-line-strong:      #c3cedd;
+
+  /* Ink */
+  --ds-ink:              #16233a;
+  --ds-ink-2:            #48586e;
+  /* --ds-ink-3 was #7a889c: 3.6:1 on white, which fails WCAG AA for the
+     small muted type it is used for (section labels, subtitles, timestamps,
+     placeholders). Darkened to 5.4:1 — the difference is invisible next to
+     the body text and readable next to a 10px label. */
+  --ds-ink-3:            #5d6b7e;
+  --ds-ink-inverse:      #ffffff;
+  --ds-ink-on-amber:     #4a350d;
+  --ds-ink-on-cyan:      #0d2c3a;
+
+  /* Semantic — desaturated, status pills only */
+  --ds-success:          #1e7a52;
+  --ds-success-soft:     #e7f4ed;
+  --ds-success-line:     #bcdcc9;
+  --ds-warning:          #a86412;
+  --ds-warning-soft:     #fbf1df;
+  --ds-warning-line:     #ecd6a4;
+  --ds-danger:           #b43535;
+  --ds-danger-soft:      #fbe9e9;
+  --ds-danger-line:      #ecc2c2;
+  --ds-info:             #1e6fa8;
+  --ds-info-soft:        #e8f1fa;
+  --ds-info-line:        #c2d9ec;
+  --ds-violet:           #3f5c8c;
+  --ds-violet-soft:      #eaf1f9;
+
+  /* One quiet grey shadow, no coloured glow */
+  --ds-shadow-xs: 0 1px 2px rgba(16, 32, 56, 0.06);
+  --ds-shadow-sm: 0 1px 2px rgba(16, 32, 56, 0.06), 0 1px 8px rgba(16, 32, 56, 0.04);
+  --ds-shadow-md: 0 6px 18px -8px rgba(16, 32, 56, 0.18), 0 1px 3px rgba(16, 32, 56, 0.06);
+  --ds-shadow-lg: 0 24px 60px -18px rgba(16, 32, 56, 0.28), 0 8px 20px -10px rgba(16, 32, 56, 0.16);
+
+  --ds-glow:         0 0 0 0 transparent;
+  --ds-glow-violet:  0 0 0 0 transparent;
+  --ds-glow-cyan:    0 0 0 0 transparent;
+  --ds-glow-mint:    0 0 0 0 transparent;
+  --ds-glow-amber:   0 0 0 0 transparent;
+  --ds-glow-rose:    0 0 0 0 transparent;
+  --ds-ring:         0 0 0 3px rgba(30, 78, 140, 0.18);
+  --ds-ring-danger:  0 0 0 3px rgba(180, 53, 53, 0.16);
+
+  /* One radius scale, classic and crisp */
+  --ds-radius-xs:   4px;
+  --ds-radius-sm:   6px;
+  --ds-radius:      8px;
+  --ds-radius-lg:   10px;
+  --ds-radius-xl:   12px;
+  --ds-radius-full: 999px;
+
+  /* One type family for UI, one mono family for numbers */
+  --ds-font-ui:   "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                  "Helvetica Neue", Arial, sans-serif;
+  --ds-font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* ── Density scale ──────────────────────────────────────────────────────
+     --ds-text-base (16px) is the *accessible* base and stays reserved for
+     form controls. Chrome (navigation, table rows, labels) reads at 14px
+     because a 12-column customer list set in 16px had to scroll sideways
+     to show its last column. These are relative to the base so the
+     Design-System editor's font-size control still moves everything. */
+  --ds-text-ui:     calc(var(--ds-text-base) - 2px);   /* 14px — nav, controls */
+  --ds-text-table:  calc(var(--ds-text-base) - 2px);   /* 14px — table rows   */
+  --ds-text-table-head: calc(var(--ds-text-base) - 4px); /* 12px — table heads */
+  --ds-text-label:  calc(var(--ds-text-base) - 3px);   /* 13px — card labels  */
+
+  /* Layout */
+  --ds-sidebar-w:           268px;
+  --ds-sidebar-w-collapsed: 76px;
+  --ds-content-max:         1600px;
+  --ds-content-pad:         clamp(16px, 2vw, 28px);
+
+  /* ── Design-System editor: buttons (defaults mirror the brand) ──────────── */
+  --ds-btn-bg:      #1e4e8c;
+  --ds-btn-ink:     #ffffff;
+  --ds-btn-hover:   #153c6e;
+  --ds-btn-border:  #1e4e8c;
+  --ds-btn-radius:  6px;
+  --ds-btn-weight:  700;
+  --ds-btn-pad-y:   12px;
+  --ds-btn-pad-x:   14px;
+
+  /* ── Design-System editor: tables ───────────────────────────────────────── */
+  --ds-table-head-bg:  #f7f9fc;
+  --ds-table-head-ink: #48586e;
+  --ds-table-stripe:   #f7f9fc;
+  --ds-table-hover:    #f2f6fb;
+  --ds-table-border:   #dce3ec;
+  --ds-table-ink:      #16233a;
+
+  /* ── Design-System editor: links & inputs ──────────────────────────────── */
+  --ds-link:         #1e4e8c;
+  --ds-input-bg:     #ffffff;
+  --ds-input-border: #c3cedd;
+
+  /* The brand on a surface that is always dark — the customer portal's rail
+     and the portal login's hero. The theme brand is navy in light mode,
+     which would disappear against those, so it is mixed towards white.
+     In dark mode the brand is already light and this stays readable. */
+  --ds-brand-on-dark: color-mix(in srgb, var(--ds-brand) 45%, #ffffff);
+}
+
+/* ============================================================================
+   2. DARK TOKENS — same structure, inverted surfaces
+   ========================================================================= */
+body.dark,
+html[data-ds-theme="dark"] {
+  color-scheme: dark;
+
+  --ds-brand:            #7fb0ee;
+  --ds-brand-hover:      #a8cdf6;
+  --ds-brand-active:     #c4ddfa;
+  --ds-brand-ink:        #0f1721;
+  --ds-brand-soft:       #1c2f47;
+  --ds-brand-soft-line:  #2c425c;
+  --ds-brand-2:          #8ab6ec;
+  --ds-brand-3:          #9cc2ee;
+  --ds-accent:           #7fb0ee;
+
+  --ds-grad-brand:      linear-gradient(135deg, #3e78c4 0%, #3e78c4 100%);
+  --ds-grad-brand-soft: linear-gradient(135deg, #1c2f47 0%, #1c2f47 100%);
+  --ds-grad-violet:     linear-gradient(135deg, #3e78c4 0%, #3e78c4 100%);
+  --ds-grad-cyan:       linear-gradient(135deg, #4a86c9 0%, #4a86c9 100%);
+  --ds-grad-mint:       linear-gradient(135deg, #6cc79a 0%, #6cc79a 100%);
+  --ds-grad-amber:      linear-gradient(135deg, #e0b064 0%, #e0b064 100%);
+  --ds-grad-rose:       linear-gradient(135deg, #ea8b8b 0%, #ea8b8b 100%);
+  --ds-grad-sheen:      none;
+
+  --ds-grad-table-head:  linear-gradient(95deg, #1f2c3a 0%, #1f2c3a 100%);
+  --ds-table-head-sheen: none;
+  --ds-table-head-rule:  #2a3949;
+  --ds-table-hover:      #22303f;
+
+  --ds-grad-mesh:        none;
+
+  --ds-canvas:           #0f1721;
+  --ds-surface:          #18232f;
+  --ds-surface-2:        #1f2c3a;
+  --ds-surface-3:        #263544;
+  --ds-overlay:          rgba(4, 10, 18, 0.70);
+
+  --ds-glass:            #18232f;
+  --ds-glass-2:          #1f2c3a;
+  --ds-glass-line:       #2a3949;
+  --ds-blur:             0px;
+
+  --ds-line:             #2a3949;
+  --ds-line-soft:        #22303f;
+  --ds-line-strong:      #3b4c5f;
+
+  --ds-ink:              #e9eff7;
+  --ds-ink-2:            #b3c0d0;
+  --ds-ink-3:            #8494a8;
+  --ds-ink-inverse:      #0f1721;
+
+  --ds-success:          #6cc79a;
+  --ds-success-soft:     #17332a;
+  --ds-success-line:     #2b5643;
+  --ds-warning:          #e0b064;
+  --ds-warning-soft:     #382d18;
+  --ds-warning-line:     #5d4a24;
+  --ds-danger:           #ea8b8b;
+  --ds-danger-soft:      #3a2024;
+  --ds-danger-line:      #613438;
+  --ds-info:             #78b6e8;
+  --ds-info-soft:        #182f42;
+  --ds-info-line:        #2b4a63;
+  --ds-violet:           #91b4dd;
+  --ds-violet-soft:      #1c2f47;
+
+  --ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --ds-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --ds-shadow-md: 0 8px 22px -10px rgba(0, 0, 0, 0.60);
+  --ds-shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+  --ds-glow:         0 0 0 0 transparent;
+  --ds-glow-violet:  0 0 0 0 transparent;
+  --ds-glow-cyan:    0 0 0 0 transparent;
+  --ds-glow-mint:    0 0 0 0 transparent;
+  --ds-glow-amber:   0 0 0 0 transparent;
+  --ds-glow-rose:    0 0 0 0 transparent;
+  --ds-ring:         0 0 0 3px rgba(127, 176, 238, 0.24);
+  --ds-ring-danger:  0 0 0 3px rgba(234, 139, 139, 0.20);
+
+  /* ── Design-System editor: buttons ──────────────────────────────────────── */
+  --ds-btn-bg:      #7fb0ee;
+  --ds-btn-ink:     #0f1721;
+  --ds-btn-hover:   #a8cdf6;
+  --ds-btn-border:  #7fb0ee;
+  --ds-btn-radius:  6px;
+  --ds-btn-weight:  700;
+  --ds-btn-pad-y:   12px;
+  --ds-btn-pad-x:   14px;
+
+  /* ── Design-System editor: tables ──────────────────────────────────────── */
+  --ds-table-head-bg:  #1f2c3a;
+  --ds-table-head-ink: #b3c0d0;
+  --ds-table-stripe:   #1f2c3a;
+  --ds-table-hover:    #22303f;
+  --ds-table-border:   #2a3949;
+  --ds-table-ink:      #e9eff7;
+
+  /* ── Design-System editor: links & inputs ──────────────────────────────── */
+  --ds-link:         #7fb0ee;
+  --ds-input-bg:     #18232f;
+  --ds-input-border: #3b4c5f;
+
+  --ds-brand-on-dark: color-mix(in srgb, var(--ds-brand) 45%, #ffffff);
+}
+
+/* ============================================================================
+   3. FLAT SURFACES — remove glass, blur, sheen, hover lift
+   ========================================================================= */
+body .layout { background-image: none !important; background-color: var(--ds-canvas) !important; }
+
+body .novsidebar,
+body .maintopbar,
+body .page-title-bar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+body .novsidebar   { background: var(--ds-surface) !important; border-right: 1px solid var(--ds-line) !important; }
+body .maintopbar   { background: var(--ds-surface) !important; border-bottom: 1px solid var(--ds-line) !important; }
+body .page-title-bar { background: var(--ds-surface-2) !important; border-bottom: 1px solid var(--ds-line) !important; }
+body .sidebar       { background: transparent !important; }
+
+body .sb-logo-fallback i {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--ds-brand) !important;
+  -webkit-text-fill-color: var(--ds-brand) !important;
+}
+body.dark .sb-logo-fallback i { color: var(--ds-brand) !important; -webkit-text-fill-color: var(--ds-brand) !important; }
+
+body .ds-card,
+body .card,
+body .ds-toolbar,
+body .table-box,
+body .ds-modal__panel,
+body .em-card,
+body .ts-card,
+body .ft-card,
+body .panel,
+body .box {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-radius) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+body .ds-card::after,
+body .card::after { display: none !important; }
+body .ds-card:hover,
+body .card:hover { transform: none !important; box-shadow: var(--ds-shadow-md) !important; }
+
+/* Stat / info tiles from the decorative layer */
+body .ds-stat,
+body .cards > .card {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+body .ds-stat:hover,
+body .cards > .card:hover {
+  box-shadow: var(--ds-shadow-md) !important;
+  transform: none !important;
+  border-color: var(--ds-line) !important;
+}
+
+/* skin.css gives each KPI variant its own wash, rail colour and glow.
+   Collapse the decorative ones onto the single brand colour; semantic
+   status pills and priority badges keep their own (desaturated) colours. */
+body .ds-stat:nth-child(n) {
+  --ds-stat-accent: var(--ds-brand) !important;
+  --ds-stat-wash:   var(--ds-surface) !important;
+  --ds-stat-glow:   var(--ds-shadow-md) !important;
+  --ds-stat-line:   var(--ds-line) !important;
+}
+body .cards > .card:nth-child(n) {
+  --card-accent: var(--ds-brand) !important;
+  --card-wash:   var(--ds-surface) !important;
+  --card-glow:   var(--ds-shadow-sm) !important;
+  --card-line:   var(--ds-line) !important;
+}
+body .ds-stat::before,
+body .cards > .card::before {
+  background: var(--ds-brand) !important;
+  background-image: none !important;
+  width: 2px !important;
+  opacity: 0.7;
+}
+
+/* Legacy hardcoded icon tiles — all become one brand tint */
+body .card-icon,
+body .card-icon.blue,
+body .card-icon.green,
+body .card-icon.orange,
+body .card-icon.red,
+body .card-icon.cyan,
+body .card-icon.purple {
+  background: var(--ds-brand-soft) !important;
+  color: var(--ds-brand) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+body .em-stat-ic,
+body .ts-stat-ic,
+body .ft-stat-ic {
+  background: var(--ds-brand-soft) !important;
+  color: var(--ds-brand) !important;
+  border-radius: var(--ds-radius-sm) !important;
+}
+
+/* Shared entity modal (Branches / NAS / OLT / Splitters / Plans / Subjects)
+   ships its own 16px panel with legacy colour vars — bring it into the same
+   flat 8px card family as everything else. */
+body .em-modal-box {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-radius) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+body .em-modal-head {
+  background: var(--ds-surface) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--ds-line) !important;
+}
+body .em-modal-foot {
+  background: var(--ds-surface-2) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--ds-line) !important;
+}
+body .em-modal-head h3 { color: var(--ds-ink) !important; }
+body .em-modal-x:hover { color: var(--ds-danger) !important; }
+
+/* entity_modal.php's stat tiles and icon buttons use standalone legacy vars
+   and hardcoded blues — bring them into the single brand family. */
+body .em-stat,
+body .ts-stat {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-radius) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+body .em-ib.edit  { background: var(--ds-brand-soft) !important; color: var(--ds-brand) !important; border-color: var(--ds-brand-soft-line) !important; }
+body .em-ib.del   { background: var(--ds-danger-soft) !important; color: var(--ds-danger) !important; border-color: var(--ds-danger-line) !important; }
+body .em-ib.power { background: var(--ds-warning-soft) !important; color: var(--ds-warning) !important; border-color: var(--ds-warning-line) !important; }
+body .em-ib.edit:hover  { background: var(--ds-brand) !important; color: var(--ds-brand-ink) !important; }
+body .em-ib.del:hover   { background: var(--ds-danger) !important; color: var(--ds-brand-ink) !important; }
+body .em-ib.power:hover { background: var(--ds-warning) !important; color: var(--ds-brand-ink) !important; }
+
+/* ============================================================================
+   4. ONE MAIN CONTENT CONTAINER
+   ----------------------------------------------------------------------------
+   .main already owns the shared padding. These rules make every page-level
+   wrapper use the same max width and centre it, including the five pages that
+   hard-code max-width:1300px in an inline style attribute.
+   ========================================================================= */
+body .main { background: var(--ds-canvas) !important; }
+
+body .main > .ds-page,
+body .main > .table-box,
+body .main > .em-wrap,
+body .main > .ts-wrap,
+body .main > .ft-wrap,
+body .main > .edit-container,
+body .main > .cards,
+body .main > [style*="max-width:1300px"],
+body .main > [style*="max-width:1240px"] {
+  max-width: var(--ds-content-max) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100%;
+}
+
+/* Page heads: same size, spacing and ink on all page families */
+body .main .em-page-head,
+body .main .ts-head,
+body .main .ft-head,
+body .main .ds-page-head { margin-bottom: var(--ds-space-5) !important; background: none !important; }
+body .main .em-page-head h2,
+body .main .ts-title,
+body .main .ft-head h2,
+body .main .ds-page-title {
+  font-size: 22px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.5px !important;
+  color: var(--ds-ink) !important;
+}
+body .main .em-page-head p,
+body .main .ts-sub,
+body .main .ft-head p,
+body .main .ds-page-sub { color: var(--ds-ink-3) !important; }
+
+/* Section card headers lose their gradient wash */
+body .em-card-head,
+body .ft-card-head,
+body .ts-card-head { background: var(--ds-surface) !important; border-bottom: 1px solid var(--ds-line) !important; }
+
+/* ============================================================================
+   5. ONE TABLE + ONE TOOLBAR + ONE BUTTON
+   ========================================================================= */
+body table th,
+body table thead td,
+body .table-box thead th,
+body .ds-table thead th,
+body .em-table thead th,
+body .ts-table thead th {
+  background-color: var(--ds-table-head-bg) !important;
+  background-image: none !important;
+  color: var(--ds-table-head-ink) !important;
+  border-bottom: 1px solid var(--ds-table-border) !important;
+  border-top: none !important;
+  font-size: var(--ds-text-table-head) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  white-space: nowrap;
+}
+body table thead tr,
+body .table-box thead tr,
+body .ds-table thead tr { background: var(--ds-table-head-bg) !important; background-image: none !important; }
+body table th a,
+body table thead td a,
+body .table-box thead th a,
+body th a { color: inherit !important; }
+body table th a:hover,
+body table th a:focus,
+body th a:hover,
+body th a:focus { color: var(--ds-brand) !important; }
+
+body .table-box { overflow-x: auto; overflow-y: hidden; }
+body table tbody tr:nth-child(even) { background: var(--ds-table-stripe); }
+body table tbody tr:hover { background: var(--ds-table-hover); }
+body table tbody td { border-bottom: 1px solid var(--ds-table-border); color: var(--ds-table-ink); }
+
+body .toolbar,
+body .ds-toolbar,
+body .uf-bar,
+body .ts-toolbar {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-radius) !important;
+  box-shadow: var(--ds-shadow-sm) !important;
+}
+
+body .btn,
+body .ds-btn,
+body .ts-btn,
+body .btn-secondary,
+body .btn-view {
+  border-radius: var(--ds-btn-radius) !important;
+  border: 1px solid var(--ds-line-strong) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-ink-2) !important;
+  box-shadow: none !important;
+  font-weight: var(--ds-btn-weight) !important;
+  padding: var(--ds-btn-pad-y) var(--ds-btn-pad-x) !important;
+}
+body .ds-btn { height: auto !important; }
+body .btn:hover,
+body .ts-btn:hover,
+body .ds-btn:hover { transform: none !important; border-color: var(--ds-brand) !important; color: var(--ds-brand) !important; }
+
+/* Primary actions — driven by the Design-System editor tokens */
+body .btn-primary,
+body .btn.btn-primary,
+body .ds-btn--primary,
+body .ts-btn--primary,
+body .btn-primary:hover,
+body .ds-btn--primary:hover,
+body .ts-btn--primary:hover {
+  background: var(--ds-btn-bg) !important;
+  border: 1px solid var(--ds-btn-border) !important;
+  /* In dark mode --ds-btn-bg may become a LIGHT blue, so the label must flip
+     to dark ink. --ds-btn-ink does exactly that and keeps the button above
+     4.5:1 in both themes. */
+  color: var(--ds-btn-ink) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body .btn-primary:hover,
+body .ds-btn--primary:hover,
+body .ts-btn--primary:hover { background: var(--ds-btn-hover) !important; border-color: var(--ds-btn-hover) !important; }
+
+/* Legacy blue hover / focus colours → brand */
+body .ts-btn:hover,
+body .uf-chip:hover,
+body .ft-select:focus,
+body .ft-input:focus,
+body .em-search input:focus { border-color: var(--ds-brand) !important; color: var(--ds-brand) !important; }
+body .ft-select:focus,
+body .ft-input:focus,
+body .em-search input:focus { box-shadow: 0 0 0 3px var(--ds-brand-soft) !important; }
+body .ft-note,
+body .em-flash,
+body .ts-flash,
+body .em-card-head { background-image: none !important; }
+body .ft-note { background: var(--ds-brand-soft) !important; border: 1px solid var(--ds-brand-soft-line) !important; }
+body .ft-note i,
+body .uf-chip.active { color: var(--ds-brand) !important; }
+body .em-flash.ok,
+body .ts-flash--ok { background: var(--ds-success-soft) !important; border: 1px solid var(--ds-success-line) !important; color: var(--ds-success) !important; }
+body .em-flash.err,
+body .ts-flash--err { background: var(--ds-danger-soft) !important; border: 1px solid var(--ds-danger-line) !important; color: var(--ds-danger) !important; }
+
+/* Legacy action icons */
+body .btn-view   { background: var(--ds-info-soft) !important; color: var(--ds-info) !important; }
+body .btn-edit   { background: var(--ds-brand-soft) !important; color: var(--ds-brand) !important; }
+body .btn-delete { background: var(--ds-danger-soft) !important; color: var(--ds-danger) !important; }
+body .btn-icon:hover { transform: none !important; filter: none !important; }
+
+/* Inputs */
+body input[type="text"],
+body input[type="number"],
+body input[type="email"],
+body input[type="password"],
+body input[type="search"],
+body select,
+body textarea,
+body .form-control,
+body .em-inp,
+body .ft-input,
+body .ft-select {
+  border: 1px solid var(--ds-input-border) !important;
+  background: var(--ds-input-bg) !important;
+  color: var(--ds-ink) !important;
+  border-radius: var(--ds-radius-sm) !important;
+}
+
+/* Link colour — driven by the Design-System editor token.
+   This used to be a blanket `body a:not(.btn):… { color: var(--ds-link) }`.
+   Its specificity — five :not() classes plus the element — made it beat
+   every page's own rule, so a page that said ".ccd-btn--primary { color:
+   var(--ds-ink-inverse) }" still rendered navy-on-navy. base.css already
+   gives links their default colour at element specificity, which any page
+   rule can override; that is the right place for it. */
+
+/* theme.css forces input/select font-size with !important (var(--text-sm)).
+   Reassert 16px base for every form control on the same selector list, with
+   higher specificity, so all pages read at 16px. */
+body input,
+body select,
+body textarea,
+body .form-control,
+body .form-select {
+  font-size: 16px !important;
+}
+
+/* Data tables: theme.css `.table` sets --text-sm and several pages hardcode
+   11–13px on td/th. Pin every cell to the density scale (14px by default)
+   instead of the 16px accessible base — at 16px a twelve-column customer
+   list could not show its last column without a sideways scroll. */
+body table,
+body table td {
+  font-size: var(--ds-text-table) !important;
+}
+body table th {
+  font-size: var(--ds-text-table-head) !important;
+}
+body table td { line-height: 1.45; }
+/* Columns in an admin table hold short values — a username, a code, a date.
+   The browser squeezed fourteen of them into the page width and wrapped
+   "Kathmandu-10" onto two lines, which made every row twice as tall and
+   the list much harder to scan. Keeping the value on one line lets the
+   table grow to its natural width and the wrapper scroll instead. A column
+   that genuinely holds long text can opt out with class="wrap". */
+body table td { white-space: nowrap; }
+body table td.wrap { white-space: normal; }
+body input:focus,
+body select:focus,
+body textarea:focus,
+body .form-control:focus {
+  border-color: var(--ds-brand) !important;
+  box-shadow: 0 0 0 3px var(--ds-brand-soft) !important;
+  outline: none !important;
+}
+
+/* Bare form controls got no padding at all — neither theme.css nor the
+   design system sets one, so the browser's default (~2px) was in force and
+   every hand-rolled <input> in the product looked crushed. Pages that use a
+   class (.finput, .em-inp, .ft-input, .topbar-search-input) keep their own
+   padding; this only reaches the ones that have none. */
+body input:not([class]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]):not([type="hidden"]):not([type="image"]),
+body select:not([class]),
+body textarea:not([class]) {
+  padding: 9px 12px !important;
+}
+/* The header search keeps its icon gutter. */
+body .topbar-search-input { padding: 0 var(--ds-space-3) 0 32px !important; }
+
+/* Pills / badges */
+body .badge,
+body .pill,
+body .ts-pill { border-radius: var(--ds-radius-full) !important; }
+
+/* Pagination */
+body .pagination a,
+body .pagination span,
+body .pagination .active {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  color: var(--ds-brand) !important;
+  border-radius: var(--ds-radius-sm) !important;
+}
+body .pagination .active { background: var(--ds-brand-soft) !important; border-color: var(--ds-brand-soft-line) !important; }
+
+/* Focus ring uses the brand, never a glow */
+:focus-visible { outline: 2px solid var(--ds-brand) !important; outline-offset: 2px; }
+
+/* ============================================================================
+   5b. UX REFRESH
+   ----------------------------------------------------------------------------
+   One coherent language across the shell, the navigation and the cards.
+
+   1. Navigation — one "you are here" signal. The top-level item used to be a
+      solid navy pill while its own sub-item was a soft tint: two different
+      answers to the same question, and the pill shouted louder than the page
+      it was pointing at. Both levels now use a soft brand wash plus a left
+      rail, and only the rail is heavy.
+
+   2. Navigation density — 14px, one aligned icon column, no wrapping. At
+      16px "Customer Types" broke over two lines and "Fair Usage Policy" was
+      clipped to "Fair Usage Pol…".
+
+   3. Cards — Bootstrap's own `.card-header` (padding + border) was leaking
+      into the app's KPI cards and drawing a stray rule under every number.
+      The card labels stop shouting in 10px uppercase mono and read as
+      ordinary labels instead.
+
+   4. Filter bar — users.php and friends shipped hard-coded hex chips
+      (#16a34a, #2563eb, #f1f5f9…). They now resolve through the tokens, so
+      the list page finally matches the rest of the product.
+   ========================================================================= */
+
+/* ── 1. Navigation: one active language ─────────────────────────────────── */
+body .sb-link.active,
+body .sb-sub-link.active {
+  background: var(--ds-brand-soft) !important;
+  background-image: none !important;
+  color: var(--ds-brand-active) !important;
+  font-weight: var(--ds-weight-bold);
+  box-shadow: none !important;
+}
+body .sb-link.active {
+  box-shadow: inset 3px 0 0 var(--ds-brand) !important;
+}
+body .sb-sub-link.active {
+  box-shadow: inset 0 0 0 1px var(--ds-brand-soft-line) !important;
+}
+body .sb-link.active .sb-icon,
+body .sb-link.active .sb-chevron,
+body .sb-sub-link.active .sb-icon {
+  color: var(--ds-brand) !important;
+}
+
+/* An open group reads as "expanded", not as "selected". */
+body .sb-item.open > .sb-link {
+  background: transparent !important;
+  color: var(--ds-ink) !important;
+  font-weight: var(--ds-weight-bold);
+}
+body .sb-item.open > .sb-link .sb-icon { color: var(--ds-brand) !important; }
+
+/* ── 2. Navigation density ──────────────────────────────────────────────── */
+body .sb-link,
+body .sb-sub-link {
+  font-size: var(--ds-text-ui) !important;
+  white-space: nowrap;
+}
+/* Sub-links share one icon column so the labels line up down the group. */
+body .sb-sub-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  font-size: 11px !important;
+  line-height: 1;
+  text-align: center;
+  color: var(--ds-ink-3) !important;
+}
+body .sb-sub-link:hover .sb-sub-icon { color: var(--ds-brand) !important; }
+/* The group indicator dot is replaced by the icon column above. */
+body .sb-sub-link::before { display: none !important; }
+
+/* Inactive icons were --ds-ink-3 (a very light grey) at 14px — hard to read
+   against the white rail. One step darker and a touch larger. */
+body .sb-icon {
+  font-size: 15px !important;
+  color: var(--ds-ink-2) !important;
+}
+body .sb-link:hover .sb-icon { color: var(--ds-brand) !important; }
+
+/* Section labels separate the four groups of the navigation, so the menu is
+   not one flat list of twelve equally-weighted items. */
+body .sb-section-label {
+  padding: var(--ds-space-4) var(--ds-space-3) var(--ds-space-1) !important;
+  font-family: var(--ds-font-ui) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  color: var(--ds-ink-3) !important;
+}
+
+/* ── 3. KPI cards ───────────────────────────────────────────────────────── */
+/* Bootstrap's .card-header carries its own padding and a bottom border.
+   The app reuses the class name for its KPI tile, so the browser's rule
+   drew a line under every number. */
+body .cards > .card > .card-header,
+body .ds-card > .card-header {
+  padding: 0 !important;
+  margin-bottom: var(--ds-space-2) !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body .cards > .card { padding: var(--ds-space-4) !important; }
+
+/* The label was 10px uppercase mono — the single most "template" element in
+   the product. Plain sentence case at 13px reads as a label, not a shout. */
+body .card-title {
+  font-family: var(--ds-font-ui) !important;
+  font-size: var(--ds-text-label) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ds-ink-2) !important;
+}
+body .card-value {
+  font-size: 28px !important;
+  line-height: 1.15 !important;
+}
+body .card-icon {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 14px !important;
+}
+
+/* ── 4. Filter bar (users.php and the list pages) ──────────────────────── */
+body .uf-bar {
+  padding: var(--ds-space-3) var(--ds-space-4) !important;
+  border-radius: var(--ds-radius) !important;
+}
+body .uf-chip {
+  border: 1px solid var(--ds-line) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-ink-2) !important;
+  font-size: var(--ds-text-ui) !important;
+  padding: 5px 12px !important;
+  border-radius: var(--ds-radius-full) !important;
+}
+body .uf-chip:hover {
+  border-color: var(--ds-brand) !important;
+  background: var(--ds-brand-soft) !important;
+  color: var(--ds-brand-active) !important;
+}
+body .uf-chip.active {
+  border-color: transparent !important;
+  background: var(--ds-brand) !important;
+  color: var(--ds-brand-ink) !important;
+  font-weight: 600 !important;
+}
+/* The status chips used to carry six different hard-coded background
+   colours. They are now one brand wash with the colour carried by the
+   dot inside the chip, which is what the eye actually reads. */
+body .uf-chip.active.c-online,
+body .uf-chip.active.c-offline,
+body .uf-chip.active.c-active,
+body .uf-chip.active.c-expired,
+body .uf-chip.active.c-inactive,
+body .uf-chip.active.c-expiring7,
+body .uf-chip.active.c-expiring30,
+body .uf-chip.active.c-all {
+  background: var(--ds-brand) !important;
+  color: var(--ds-brand-ink) !important;
+}
+body .uf-drop-btn {
+  border: 1px solid var(--ds-line) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-ink-2) !important;
+  font-size: var(--ds-text-ui) !important;
+  border-radius: var(--ds-radius-sm) !important;
+  padding: 6px 12px !important;
+}
+body .uf-drop-btn:hover {
+  border-color: var(--ds-brand) !important;
+  background: var(--ds-brand-soft) !important;
+  color: var(--ds-brand-active) !important;
+}
+body .uf-drop-btn.uf-drop-active {
+  background: var(--ds-brand) !important;
+  border-color: var(--ds-brand) !important;
+  color: var(--ds-brand-ink) !important;
+}
+body .uf-drop-panel {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-radius) !important;
+  box-shadow: var(--ds-shadow-lg) !important;
+}
+body .uf-drop-header {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  color: var(--ds-ink-3) !important;
+  border-bottom: 1px solid var(--ds-line) !important;
+  background: var(--ds-surface) !important;
+  padding: 9px 14px 7px !important;
+}
+body .uf-drop-item {
+  font-size: var(--ds-text-ui) !important;
+  color: var(--ds-ink-2) !important;
+  border-bottom: 1px solid var(--ds-line-soft) !important;
+}
+body .uf-drop-item:hover {
+  background: var(--ds-surface-2) !important;
+  color: var(--ds-ink) !important;
+}
+body .uf-drop-item.selected {
+  background: var(--ds-brand-soft) !important;
+  color: var(--ds-brand-active) !important;
+  font-weight: 600 !important;
+}
+body .uf-search-btn {
+  background: var(--ds-brand) !important;
+  color: var(--ds-brand-ink) !important;
+  font-size: var(--ds-text-ui) !important;
+  border-radius: var(--ds-radius-sm) !important;
+}
+body .uf-search-btn:hover { filter: brightness(1.08); }
+body .uf-label {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--ds-ink-3) !important;
+  letter-spacing: 0.04em !important;
+}
+body .uf-select {
+  padding: 6px 10px !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-radius-sm) !important;
+  background: var(--ds-surface) !important;
+  color: var(--ds-ink) !important;
+  font-size: var(--ds-text-ui) !important;
+  font-family: inherit !important;
+  cursor: pointer;
+  outline: none;
+  min-width: 150px;
+}
+body .uf-select:focus {
+  border-color: var(--ds-brand) !important;
+  box-shadow: 0 0 0 3px var(--ds-brand-soft) !important;
+}
+body .uf-badge {
+  display: inline-block;
+  background: var(--ds-brand);
+  color: var(--ds-brand-ink);
+  border-radius: var(--ds-radius-full);
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+}
+body .uf-flag {
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand);
+  border: 1px solid var(--ds-brand-soft-line);
+  padding: 1px 7px;
+  border-radius: var(--ds-radius-full);
+  font-size: 10px;
+  font-weight: 700;
+}
+body .uf-drop-foot {
+  padding: 8px 12px;
+  border-top: 1px solid var(--ds-line);
+  display: flex;
+  gap: 6px;
+}
+body .uf-col-btn {
+  flex: 1;
+  padding: 5px;
+  border-radius: var(--ds-radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+body .uf-col-btn.on {
+  border: 1px solid var(--ds-success-line);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+body .uf-col-btn.off {
+  border: 1px solid var(--ds-danger-line);
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+/* ── 5. Topbar page title ──────────────────────────────────────────────── */
+/* The page name used to live in a separate 34px strip under the topbar, in
+   11px grey — on pages with no heading of their own (users.php) it was the
+   only place the page identified itself. It now sits in the topbar. */
+body .pt-title {
+  font-family: var(--ds-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: var(--ds-tracking-tight);
+  color: var(--ds-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+body .pt-crumb {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ds-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+body .pt-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 1px;
+  padding-left: var(--ds-space-2);
+}
+/* The old standalone breadcrumb strip is gone from the markup. */
+body .page-title-bar { display: none !important; }
+
+/* The primary action in the chrome. It used to be an unlabelled person-plus
+   icon wedged beside the hamburger, which read as a second menu button. */
+body .maintopbar-left { min-width: 0; }
+body .btn.topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  height: 34px;
+  padding: 0 var(--ds-space-3) !important;
+  border-radius: var(--ds-radius) !important;
+  font-size: var(--ds-text-ui) !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  text-decoration: none !important;
+  /* A filled navy block in the chrome out-shouted the page it sat above.
+     The soft variant says the same thing and stays in its place. */
+  background: var(--ds-brand-soft) !important;
+  border: 1px solid var(--ds-brand-soft-line) !important;
+  color: var(--ds-brand) !important;
+  box-shadow: none !important;
+}
+body .btn.topbar-cta:hover {
+  background: var(--ds-brand) !important;
+  border-color: var(--ds-brand) !important;
+  color: var(--ds-brand-ink) !important;
+  text-decoration: none !important;
+}
+
+/* ============================================================================
+   6. RESPONSIVE — page content on top of shell.css's nav breakpoints
+   ----------------------------------------------------------------------------
+   shell.css owns the sidebar: full rail > 1024px, off-canvas drawer <= 1024px,
+   compact topbar <= 720px. These rules only make the *content* adapt.
+   ========================================================================= */
+
+/* The chrome has to give way before the content does. */
+@media (max-width: 1180px) {
+  body .topbar-cta-label { display: none; }
+  body .topbar-cta { padding: 0 10px !important; }
+}
+@media (max-width: 900px) {
+  body .topbar-cta { display: none !important; }
+  body .pt-block { max-width: 40vw; }
+}
+@media (max-width: 720px) {
+  body .pt-block { max-width: 46vw; }
+  /* On a phone the header search is hidden, so the list page's own search
+     is the only way to find a customer. It was shrinking to nothing. */
+  body .uf-search-group { flex: 1 1 100% !important; }
+  body .uf-topsearch { flex: 1 1 auto !important; width: auto !important; max-width: none !important; min-width: 120px !important; }
+  body .uf-search-btn { flex: 0 0 auto !important; }
+}
+
+/* Laptop / small desktop */
+@media (max-width: 1200px) {
+  body .main { padding: 20px !important; }
+  body .em-stats,
+  body .ts-stats,
+  body .cards { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important; }
+  body .em-page-head,
+  body .ts-head,
+  body .ft-head,
+  body .ds-page-head { flex-wrap: wrap !important; }
+}
+
+/* iPad / tablet */
+@media (max-width: 900px) {
+  body .main { padding: 18px !important; }
+  body .em-page-head,
+  body .ts-head,
+  body .ft-head,
+  body .ds-page-head { flex-direction: column !important; align-items: stretch !important; }
+  body .em-head-acts,
+  body .ts-actions,
+  body .ft-head-acts,
+  body .ds-page-actions { justify-content: flex-start !important; }
+  body .em-stats,
+  body .ts-stats,
+  body .cards,
+  body .ds-grid--stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body .ft-grid,
+  body .ts-two-col,
+  body .two-col { grid-template-columns: 1fr !important; }
+  body .form-grid { grid-template-columns: 1fr !important; }
+  body table { min-width: 660px; }
+}
+
+/* Phone */
+@media (max-width: 600px) {
+  body .main { padding: 14px !important; }
+  body .em-page-head h2,
+  body .main .ts-title,
+  body .main .ft-head h2,
+  body .main .ds-page-title { font-size: 19px !important; }
+  body .em-stats,
+  body .ts-stats,
+  body .cards { gap: 10px !important; }
+  body .em-stat,
+  body .ts-stat,
+  body .card { padding: 12px !important; }
+  body .em-stat-val,
+  body .card-value { font-size: 18px !important; }
+  body .em-head-acts .btn,
+  body .ts-actions .ts-btn,
+  body .ds-page-actions .ds-btn { flex: 1 1 auto !important; }
+  body .toolbar,
+  body .ds-toolbar,
+  body .uf-bar { padding: 10px !important; }
+  body .toolbar > input,
+  body .toolbar > .field,
+  body .uf-bar .field { flex: 1 1 100% !important; }
+  body table { min-width: 640px; }
+  body table thead th:first-child,
+  body table tbody td:first-child { position: sticky; left: 0; z-index: 2; background: var(--ds-surface); }
+  body table thead th:first-child { background: var(--ds-surface-2); z-index: 3; }
+  body .btn,
+  body .ds-btn,
+  body .ts-btn,
+  body .iconbtn { min-height: 44px !important; }
+  body .btn-sm,
+  body .ds-btn--sm,
+  body .ts-btn--sm { min-height: 38px !important; }
+  body .modal-dialog { margin: 10px !important; }
+}
+
+/* Safe areas + coarse pointers */
+@supports (padding: max(0px)) {
+  body .main {
+    padding-left:  max(var(--ds-content-pad), env(safe-area-inset-left)) !important;
+    padding-right: max(var(--ds-content-pad), env(safe-area-inset-right)) !important;
+  }
+}
+@media (pointer: coarse) {
+  body .btn,
+  body .ds-btn,
+  body .ts-btn,
+  body .icon-btn,
+  body .btn-icon { min-height: 44px; min-width: 44px; }
+  body input[type="text"],
+  body input[type="number"],
+  body input[type="search"],
+  body select { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body *, body *::before, body *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  body .novsidebar, body .maintopbar, body .page-title-bar { display: none !important; }
+  body .main { padding: 0 !important; }
+}

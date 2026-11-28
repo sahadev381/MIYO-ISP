@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CashDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/tokens.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/base.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/classic.css?v=2">
+<style>' . ds_render_custom_css() . '
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* The cashdesk keeps its own token names — a counter screen has its own
+   density — but every value now comes from the design system, so the
+   product has one brand and the Design-System editor reaches this screen
+   too. */
+:root{--bg:var(--ds-canvas);--card:var(--ds-surface);--border:var(--ds-line);
+      --text:var(--ds-ink);--muted:var(--ds-ink-3);
+      --blue:var(--ds-brand);--green:var(--ds-success);--red:var(--ds-danger);
+      --amber:var(--ds-warning);
+      /* The top bar is always dark, so its own text colours cannot come
+         from --ds-ink: that flips with the theme and would vanish. */
+      --on-dark:#ffffff;--on-dark-muted:#94a3b8;
+      --on-dark-danger:color-mix(in srgb, var(--ds-danger) 45%, #ffffff);}
+
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* Topbar */
+.cd-top{background:linear-gradient(135deg,#0f172a,color-mix(in srgb, var(--ds-brand) 55%, #0f172a));
+        height:56px;padding:0 20px;
+        display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;
+        box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.cd-brand{color:var(--on-dark);font-size:16px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:8px;}
+.cd-nav{display:flex;gap:3px;}
+.cd-nav a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;
+          color:var(--on-dark-muted);font-size:12.5px;font-weight:600;text-decoration:none;transition:all .15s;}
+.cd-nav a:hover,.cd-nav a.on{background:rgba(255,255,255,.1);color:var(--on-dark);}
+.cd-right{display:flex;align-items:center;gap:10px;}
+.cd-bal{display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:20px;
+        background:rgba(255,255,255,.1);color:var(--on-dark);font-size:13px;font-weight:700;}
+.cd-bal.low{background:rgba(239,68,68,.2);color:var(--on-dark-danger);}
+.cd-out{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;
+        background:rgba(239,68,68,.15);color:var(--on-dark-danger);font-size:12px;font-weight:600;text-decoration:none;}
+.cd-out:hover{background:rgba(239,68,68,.3);color:var(--on-dark);}
+
+/* Wrap */
+.cd-wrap{max-width:1100px;margin:0 auto;padding:20px 16px;}
+
+/* Cards */
+.cd-card{background:var(--card);border:1px solid var(--border);border-radius:13px;
+         overflow:hidden;box-shadow:var(--ds-shadow-sm);margin-bottom:16px;}
+.cd-head{padding:12px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;
+         display:flex;align-items:center;gap:8px;
+         background:linear-gradient(90deg,color-mix(in srgb, var(--ds-brand) 5%, transparent),transparent);}
+.cd-body{padding:16px 18px;}
+
+/* Form */
+.cd-inp{width:100%;padding:9px 12px;border-radius:var(--ds-radius-sm);border:1px solid var(--border);
+        background:var(--ds-surface-2);color:var(--text);font-size:13px;font-family:inherit;outline:none;
+        transition:border-color .15s;box-sizing:border-box;}
+.cd-inp:focus{border-color:var(--ds-brand);box-shadow:0 0 0 3px color-mix(in srgb, var(--ds-brand) 10%, transparent);background:var(--ds-surface);}
+.cd-lbl{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;
+        letter-spacing:.4px;color:var(--muted);margin-bottom:5px;}
+.cd-field{margin-bottom:13px;}
+
+/* Search */
+.cd-results{border:1px solid var(--border);border-radius:8px;margin-top:4px;overflow:hidden;max-height:260px;overflow-y:auto;}
+.cd-result{padding:10px 13px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s;}
+.cd-result:last-child{border-bottom:none;}
+.cd-result:hover{background:color-mix(in srgb, var(--ds-brand) 5%, transparent);}
+.cd-rn{font-size:13px;font-weight:600;color:var(--text);}
+.cd-rm{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.s-active{color:var(--ds-success);font-weight:700;}
+.s-blocked,.s-expired{color:var(--ds-danger);font-weight:700;}
+
+/* Customer info */
+.cd-cust{background:color-mix(in srgb, var(--ds-brand) 4%, transparent);
+         border:1px solid color-mix(in srgb, var(--ds-brand) 15%, transparent);
+         border-radius:10px;padding:13px;margin-top:10px;}
+.cd-crow{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;}
+.cd-crow span:first-child{color:var(--muted);}
+.cd-crow span:last-child{font-weight:600;}
+
+/* Periods */
+.cd-periods{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.cd-per{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--ds-surface-2);
+        color:var(--muted);font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;
+        transition:all .15s;text-align:center;}
+.cd-per:hover{border-color:var(--ds-brand);color:var(--ds-brand);}
+.cd-per.on{background:var(--ds-brand);color:var(--ds-brand-ink);border-color:var(--ds-brand);}
+
+/* Amount */
+.cd-amtbox{background:color-mix(in srgb, var(--ds-success) 6%, transparent);
+           border:1px solid color-mix(in srgb, var(--ds-success) 20%, transparent);
+           border-radius:10px;padding:13px 16px;text-align:center;margin-bottom:12px;}
+
+/* Methods / Status */
+.cd-methods,.cd-statuses{display:flex;gap:6px;flex-wrap:wrap;}
+.cd-m,.cd-s{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--ds-surface-2);
+            color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;}
+.cd-m:hover,.cd-s:hover{border-color:var(--ds-brand);color:var(--ds-brand);}
+.cd-m.on,.cd-s.on{background:var(--ds-brand);color:var(--ds-brand-ink);border-color:var(--ds-brand);}
+.cd-statuses .cd-s{flex:1;text-align:center;}
+
+/* Warn */
+.cd-warn{display:flex;align-items:center;gap:8px;padding:10px 13px;
+         background:color-mix(in srgb, var(--ds-danger) 8%, transparent);
+         border:1px solid color-mix(in srgb, var(--ds-danger) 20%, transparent);
+         border-radius:8px;font-size:12.5px;color:var(--ds-danger);margin-bottom:10px;}
+
+/* Renew btn */
+.cd-btn{width:100%;padding:13px;border:none;border-radius:10px;
+        background:var(--ds-success);color:var(--ds-ink-inverse);font-size:15px;font-weight:700;
+        cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;}
+.cd-btn:disabled{opacity:.45;cursor:not-allowed;}
+.cd-btn:not(:disabled):hover{filter:brightness(.92);}
+
+/* Table */
+.cd-t{width:100%;border-collapse:collapse;font-size:12.5px;}
+.cd-t th{padding:9px 14px;background:var(--ds-table-head-bg);color:var(--ds-table-head-ink);text-align:left;
+         font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.cd-t td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.cd-t tr:last-child td{border-bottom:none;}
+.cd-t tbody tr:hover td{background:var(--ds-table-hover);}
+.cd-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.cdb-b{background:var(--ds-brand-soft);color:var(--ds-brand-active);}
+.cdb-g{background:var(--ds-success-soft);color:var(--ds-success);}
+.cdb-gr{background:var(--ds-surface-3);color:var(--ds-ink-2);border:1px solid var(--border);}
+
+</style>
+</head>
+<body>
+<nav class="cd-top">
+  <a href="index.php" class="cd-brand"><i class="fa fa-cash-register"></i> CashDesk</a>
+  <div class="cd-nav">
+    <a href="index.php"  class="Rs 0"><i class="fa fa-money-bill-transfer"></i> Renew</a>
+    <a href="report.php" class="Rs 0"><i class="fa fa-chart-line"></i> Report</a>
+    
+    <a href="balance.php" class="Rs 0"><i class="fa fa-wallet"></i> Balances</a>
+    
+  </div>
+  <div class="cd-right">
+    <div class="cd-bal Rs 0"><i class="fa fa-wallet"></i> Rs Rs 0</div>
+    <a href="logout.php" class="cd-out"><i class="fa fa-right-from-bracket"></i> Logout</a>
+  </div>
+</nav>
+
+<div class="cd-wrap">
+
+<!-- Balance -->
+<div style="background:linear-gradient(135deg,var(--ds-brand));color:#fff;
+     border-radius:13px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;
+     justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 4px 15px rgba(0,0,0,.15);">
+  <div>
+    <div style="font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.5px;">Your CashDesk Balance</div>
+    <div style="font-size:26px;font-weight:900;">Rs <span id="balDisp">Rs 0</span></div>
+  </div>
+  
+  <div style="background:rgba(0,0,0,.15);padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:600;">
+    <i class="fa fa-triangle-exclamation"></i> Low — contact manager to recharge
+  </div>
+  
+  <a href="report.php" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;
+     background:rgba(255,255,255,.15);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;">
+    <i class="fa fa-chart-line"></i> My Report
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1.5fr;gap:16px;margin-bottom:16px;">
+
+  <!-- Search -->
+  <div class="cd-card">
+    <div class="cd-head"><i class="fa fa-magnifying-glass" style="color:var(--blue);"></i> Search Customer</div>
+    <div class="cd-body">
+      <div class="cd-field">
+        <input type="text" id="srch" class="cd-inp" placeholder="Username / name / phone…"
+               oninput="doSearch(this.value)" autocomplete="off">
+        <div id="srchRes"></div>
+      </div>
+      <div id="custInfo" style="display:none;">
+        <div class="cd-cust">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div id="cavatar" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);
+                 color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">?</div>
+            <div>
+              <div id="cname" style="font-size:15px;font-weight:700;">—</div>
+              <div id="cuser" style="font-size:12px;color:var(--muted);">—</div>
+            </div>
+          </div>
+          <div class="cd-crow"><span>Plan</span><span id="cplan">—</span></div>
+          <div class="cd-crow"><span>Expiry</span><span id="cexpiry">—</span></div>
+          <div class="cd-crow"><span>Status</span><span id="cstatus">—</span></div>
+          <div class="cd-crow"><span>Phone</span><span id="cphone">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Renew -->
+  <div class="cd-card">
+    <div class="cd-head"><i class="fa fa-rotate-right" style="color:var(--green);"></i> Renew Subscription</div>
+    <div class="cd-body">
+      <div id="noUser" style="text-align:center;padding:30px;color:var(--muted);">
+        <i class="fa fa-arrow-left" style="font-size:22px;display:block;margin-bottom:8px;"></i>
+        Select a customer first
+      </div>
+      <div id="rForm" style="display:none;">
+        <input type="hidden" id="selUser">
+
+        <div class="cd-field">
+          <label class="cd-lbl">Plan</label>
+          <select id="planSel" class="cd-inp" onchange="recalc()">
+            
+            <option value="Rs 0"
+              data-p1="Rs 0" data-p3="Rs 0"
+              data-p6="Rs 0" data-p12="Rs 0"
+              data-price="Rs 0" data-val="Rs 0">
+              Rs 0 — Rs Rs 0/mo
+            </option>
+            
+          </select>
+        </div>
+
+        <div class="cd-field">
+          <label class="cd-lbl">Period</label>
+          <div class="cd-periods">
+            <button type="button" class="cd-per on" onclick="setPer(1,this)">1 Month</button>
+            <button type="button" class="cd-per"    onclick="setPer(3,this)">3 Months</button>
+            <button type="button" class="cd-per"    onclick="setPer(6,this)">6 Months</button>
+            <button type="button" class="cd-per"    onclick="setPer(12,this)">12 Months</button>
+            <button type="button" class="cd-per"    onclick="setPer('c',this)">Custom</button>
+          </div>
+          <input type="number" id="customMo" class="cd-inp" min="1" max="36" placeholder="Months"
+                 style="display:none;margin-top:6px;" oninput="recalc()">
+        </div>
+
+        <div class="cd-amtbox">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:3px;">Total Amount</div>
+          <div style="font-size:30px;font-weight:900;color:var(--green);" id="tAmt">Rs 0</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="aNote">—</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="cd-field">
+          <div>
+            <label class="cd-lbl">Discount</label>
+            <select id="dType" class="cd-inp" onchange="recalc()">
+              <option value="none">None</option>
+              <option value="fixed">Fixed (Rs)</option>
+              <option value="percent">Percent (%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="cd-lbl">Value</label>
+            <input type="number" id="dVal" class="cd-inp" value="0" min="0" oninput="recalc()">
+          </div>
+        </div>
+
+        <div class="cd-field">
+          <label class="cd-lbl">Payment Method</label>
+          <div class="cd-methods">
+            <button type="button" class="cd-m on" onclick="setM('cash',this)">💵 Cash</button>
+            <button type="button" class="cd-m"    onclick="setM('bank',this)">🏦 Bank</button>
+            <button type="button" class="cd-m"    onclick="setM('khalti',this)">🔵 Khalti</button>
+            <button type="button" class="cd-m"    onclick="setM('esewa',this)">🟢 eSewa</button>
+            <button type="button" class="cd-m"    onclick="setM('cheque',this)">📄 Cheque</button>
+          </div>
+          <input type="hidden" id="payM" value="cash">
+        </div>
+
+        <div class="cd-field">
+          <label class="cd-lbl">Invoice Status</label>
+          <div class="cd-statuses">
+            <button type="button" class="cd-s on" onclick="setSt('paid',this)">✅ Paid</button>
+            <button type="button" class="cd-s"    onclick="setSt('unpaid',this)">⏳ Unpaid</button>
+            <button type="button" class="cd-s"    onclick="setSt('credit',this)">📋 Credit</button>
+          </div>
+          <input type="hidden" id="invSt" value="paid">
+        </div>
+
+        <div class="cd-warn" id="bWarn" style="display:none;">
+          <i class="fa fa-triangle-exclamation"></i><span id="bWarnTxt"></span>
+        </div>
+
+        <button class="cd-btn" id="renewBtn" onclick="doRenew()" disabled>
+          <i class="fa fa-check-circle"></i> Renew Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent -->
+<div class="cd-card">
+  <div class="cd-head"><i class="fa fa-clock-rotate-left" style="color:#8b5cf6;"></i> My Renewals Today</div>
+  <div style="overflow-x:auto;">
+  <table class="cd-t">
+    <thead><tr>
+      <th>Time</th><th>Customer</th><th>Plan</th><th>Period</th>
+      <th>Amount</th><th>Method</th><th>Status</th><th></th>
+    </tr></thead>
+    <tbody>
+    
+    <tr>
+      <td style="font-size:12px;white-space:nowrap;">Rs 0</td>
+      <td><strong style="color:var(--blue);">Rs 0</strong>
+          <div style="font-size:11px;color:var(--muted);">Rs 0</div></td>
+      <td style="font-size:12px;">Rs 0</td>
+      <td><span class="cd-badge cdb-b">Rs 0mo</span></td>
+      <td style="font-weight:700;color:var(--green);">Rs Rs 0</td>
+      <td style="font-size:12px;">Rs 0</td>
+      <td><span style="font-size:11px;font-weight:700;color:var(--ds-brand);">Rs 0</span></td>
+      <td><a href="invoice.php?id=Rs 0" target="_blank" class="cd-badge cdb-gr" style="text-decoration:none;"><i class="fa fa-print" style="font-size:9px;"></i> Print</a></td>
+    </tr>
+    
+    <tr><td colspan="8" style="padding:24px;text-align:center;color:var(--muted);">No renewals today.</td></tr>
+    
+    </tbody>
+  </table>
+  </div>
+</div>
+</div>
+
+<script>
+const BAL=Rs 0;
+const CD_CSRF=Rs 0;
+let mo=1,base=0,fin=0;
+
+let st;
+function doSearch(q){
+  clearTimeout(st); const box=document.getElementById('srchRes');
+  if(!q.trim()){box.innerHTML='';return;}
+  st=setTimeout(()=>{
+    fetch('search.php?q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{
+      if(!d.length){box.innerHTML='<div class="cd-results"><div class="cd-result" style="color:var(--muted);">No results</div></div>';return;}
+      let h='<div class="cd-results">';
+      d.forEach(c=>{h+='<div class="cd-result" onclick=\'pick('+JSON.stringify(c)+')\'><div class="cd-rn">'+(c.full_name||c.username)+'</div><div class="cd-rm">'+c.username+' · '+c.phone+' · <span class="s-'+c.status+'">'+c.status+'</span> · Exp: '+c.expiry+'</div></div>';});
+      box.innerHTML=h+'</div>';
+    });
+  },250);
+}
+function pick(c){
+  document.getElementById('selUser').value=c.username;
+  document.getElementById('srchRes').innerHTML='';
+  document.getElementById('srch').value='';
+  document.getElementById('cavatar').textContent=(c.full_name||c.username).charAt(0).toUpperCase();
+  document.getElementById('cname').textContent=c.full_name||c.username;
+  document.getElementById('cuser').textContent=c.username;
+  document.getElementById('cplan').textContent=c.plan_name||'—';
+  document.getElementById('cexpiry').textContent=c.expiry||'—';
+  document.getElementById('cphone').textContent=c.phone||'—';
+  const st=document.getElementById('cstatus'); st.textContent=c.status; st.className='s-'+c.status;
+  document.getElementById('custInfo').style.display='block';
+  document.getElementById('noUser').style.display='none';
+  document.getElementById('rForm').style.display='block';
+  if(c.plan_id){const s=document.getElementById('planSel');for(let i=0;i<s.options.length;i++)if(s.options[i].value==c.plan_id){s.selectedIndex=i;break;}}
+  recalc();
+}
+function getOpt(){const s=document.getElementById('planSel');return s.options[s.selectedIndex];}
+function setPer(m,btn){document.querySelectorAll('.cd-per').forEach(b=>b.classList.remove('on'));btn.classList.add('on');const cm=document.getElementById('customMo');if(m==='c'){cm.style.display='block';mo=parseInt(cm.value)||1;}else{cm.style.display='none';mo=m;}recalc();}
+function recalc(){
+  const opt=getOpt();
+  const p={1:parseFloat(opt.dataset.p1)||parseFloat(opt.dataset.price),3:parseFloat(opt.dataset.p3)||0,6:parseFloat(opt.dataset.p6)||0,12:parseFloat(opt.dataset.p12)||0};
+  base=p[mo]||(parseFloat(opt.dataset.price)*mo);
+  const dt=document.getElementById('dType').value, dv=parseFloat(document.getElementById('dVal').value)||0;
+  const disc=dt==='percent'?base*dv/100:(dt==='fixed'?dv:0);
+  fin=Math.max(0,base-disc);
+  document.getElementById('tAmt').textContent='Rs '+fin.toLocaleString('en-IN',{minimumFractionDigits:0});
+  document.getElementById('aNote').textContent=mo+' month'+(mo>1?'s':'')+(disc>0?' · Disc: Rs '+disc.toLocaleString():'');
+  const w=document.getElementById('bWarn'),btn=document.getElementById('renewBtn'),u=document.getElementById('selUser').value;
+  if(fin>BAL){w.style.display='flex';document.getElementById('bWarnTxt').textContent='Insufficient balance. Have Rs '+BAL.toLocaleString()+', need Rs '+fin.toLocaleString();btn.disabled=true;}
+  else if(!u){w.style.display='none';btn.disabled=true;}
+  else{w.style.display='none';btn.disabled=false;}
+}
+function setM(m,btn){document.querySelectorAll('.cd-methods .cd-m').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('payM').value=m;}
+function setSt(s,btn){document.querySelectorAll('.cd-statuses .cd-s').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('invSt').value=s;}
+function doRenew(){
+  const btn=document.getElementById('renewBtn');
+  btn.disabled=true;btn.innerHTML='<i class="fa fa-spinner fa-spin"></i> Processing…';
+  fetch('renew.php',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({csrf_token:CD_CSRF,
+      username:document.getElementById('selUser').value,plan_id:document.getElementById('planSel').value,
+      months:mo,amount:base,final_amount:fin,disc_type:document.getElementById('dType').value,
+      disc_value:document.getElementById('dVal').value,method:document.getElementById('payM').value,
+      inv_status:document.getElementById('invSt').value})})
+  .then(r=>r.json()).then(d=>{
+    if(d.status==='success'){
+      btn.innerHTML='<i class="fa fa-check-circle"></i> Done!';
+      window.open('invoice.php?id='+d.invoice_id,'_blank');
+      document.getElementById('balDisp').textContent=parseFloat(d.balance).toLocaleString('en-IN',{minimumFractionDigits:0});
+      setTimeout(()=>location.reload(),1200);
+    }else{alert('Error: '+d.message);btn.disabled=false;btn.innerHTML='<i class="fa fa-check-circle"></i> Renew Now';}
+  }).catch(e=>{alert('Error: '+e.message);btn.disabled=false;btn.innerHTML='<i class="fa fa-check-circle"></i> Renew Now';});
+}
+</script>
+</body></html>
+
+</body>
+</html>

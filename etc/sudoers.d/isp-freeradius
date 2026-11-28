@@ -1,0 +1,3 @@
+# Allow the ISP web app (PHP running as www-data) to control FreeRADIUS
+# from the NAS page. Scoped to the freeradius unit only — no other commands.
+www-data ALL=(root) NOPASSWD: /usr/bin/systemctl restart freeradius, /usr/bin/systemctl reload freeradius, /usr/bin/systemctl is-active freeradius

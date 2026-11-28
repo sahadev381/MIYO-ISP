@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISP Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/tokens.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/base.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/classic.css?v=2">
+<link rel="stylesheet" href="../../app/assets/css/user-theme.css">
+<style>' . ds_render_custom_css() . '
+
+/* ── Floating button ── */
+#aiChatBtn {
+    position:fixed;
+    bottom:24px; right:24px;
+    width:54px; height:54px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--ds-brand), var(--ds-violet));
+    color:var(--ds-ink-inverse);
+    border:none; cursor:pointer;
+    box-shadow:0 4px 20px color-mix(in srgb, var(--ds-brand) 45%, transparent);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+    z-index:9000;
+    transition:transform 0.2s, box-shadow 0.2s;
+    font-family:inherit;
+}
+#aiChatBtn:hover { transform:scale(1.1); box-shadow:0 6px 28px color-mix(in srgb, var(--ds-brand) 55%, transparent); }
+#aiChatBtn .ai-badge {
+    position:absolute; top:-3px; right:-3px;
+    width:18px; height:18px; border-radius:50%;
+    background:var(--ds-danger); color:var(--ds-ink-inverse);
+    font-size:10px; font-weight:700;
+    display:none; align-items:center; justify-content:center;
+    border:2px solid var(--ds-ink-inverse);
+}
+#aiChatBtn .ai-badge.show { display:flex; }
+
+/* ── Chat window ── */
+#aiChatWin {
+    position:fixed;
+    bottom:88px; right:24px;
+    width:360px;
+    max-height:520px;
+    background:var(--bg-card, var(--ds-surface));
+    border:1px solid var(--border, var(--ds-line));
+    border-radius:18px;
+    box-shadow:0 16px 48px rgba(0,0,0,0.18);
+    z-index:8999;
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    animation:chatSlideIn 0.2s ease;
+    font-family:'Inter', sans-serif;
+}
+#aiChatWin.open { display:flex; }
+
+@keyframes chatSlideIn {
+    from { opacity:0; transform:translateY(16px) scale(0.97); }
+    to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* ── Header ── */
+.ai-head {
+    background:linear-gradient(135deg, var(--ds-brand), var(--ds-violet));
+    padding:14px 16px;
+    display:flex; align-items:center; gap:10px;
+    flex-shrink:0;
+}
+.ai-head-av {
+    width:36px; height:36px; border-radius:50%;
+    background:rgba(255,255,255,0.2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:17px; color:var(--ds-ink-inverse); flex-shrink:0;
+}
+.ai-head-info { flex:1; }
+.ai-head-name { font-size:14px; font-weight:700; color:var(--ds-ink-inverse); }
+.ai-head-status { font-size:11px; color:rgba(255,255,255,0.75); display:flex; align-items:center; gap:4px; margin-top:1px; }
+.ai-head-dot { width:7px; height:7px; border-radius:50%; background:var(--ds-success); }
+.ai-close-btn { background:rgba(255,255,255,0.15); border:none; border-radius:8px; width:30px; height:30px; cursor:pointer; color:var(--ds-ink-inverse); font-size:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background 0.15s; }
+.ai-close-btn:hover { background:rgba(255,255,255,0.25); }
+
+/* ── Messages area ── */
+#aiMessages {
+    flex:1;
+    overflow-y:auto;
+    padding:14px 14px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    scrollbar-width:thin;
+    scrollbar-color:var(--ds-line) transparent;
+    max-height:340px;
+}
+
+.ai-msg {
+    display:flex;
+    align-items:flex-end;
+    gap:7px;
+    animation:msgFade 0.2s ease;
+}
+@keyframes msgFade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.ai-msg.user { flex-direction:row-reverse; }
+
+.ai-msg-av {
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; flex-shrink:0;
+}
+.ai-msg.bot  .ai-msg-av { background:linear-gradient(135deg,var(--ds-brand),var(--ds-violet)); color:var(--ds-ink-inverse); }
+.ai-msg.user .ai-msg-av { background:var(--ds-line); color:var(--ds-ink-2); }
+
+.ai-msg-bubble {
+    max-width:80%;
+    padding:9px 13px;
+    border-radius:14px;
+    font-size:13px;
+    line-height:1.55;
+    word-break:break-word;
+}
+.ai-msg.bot  .ai-msg-bubble { background:var(--bg-input, var(--ds-surface-2)); color:var(--text-primary, var(--ds-ink)); border-radius:14px 14px 14px 3px; border:1px solid var(--border, var(--ds-line)); }
+.ai-msg.user .ai-msg-bubble { background:linear-gradient(135deg,var(--ds-brand),var(--ds-accent)); color:var(--ds-ink-inverse); border-radius:14px 14px 3px 14px; }
+
+/* Typing indicator */
+.ai-typing .ai-msg-bubble { padding:11px 16px; }
+.ai-dots { display:flex; gap:4px; align-items:center; }
+.ai-dot { width:7px; height:7px; border-radius:50%; background:var(--ds-ink-3); animation:dotBounce 1.2s infinite; }
+.ai-dot:nth-child(2) { animation-delay:0.2s; }
+.ai-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes dotBounce { 0%,80%,100% { transform:translateY(0); } 40% { transform:translateY(-6px); } }
+
+/* ── Quick replies ── */
+.ai-quick-btns {
+    display:flex; gap:6px; flex-wrap:wrap;
+    padding:0 14px 8px;
+}
+.ai-qbtn {
+    padding:5px 11px;
+    border-radius:20px;
+    border:1.5px solid var(--border, var(--ds-line));
+    background:var(--bg-card, var(--ds-surface));
+    color:var(--ds-brand);
+    font-size:11.5px; font-weight:600;
+    cursor:pointer;
+    transition:all 0.15s;
+    font-family:inherit;
+    white-space:nowrap;
+}
+.ai-qbtn:hover { background:var(--ds-brand-soft); border-color:var(--ds-accent); }
+
+/* ── Input bar ── */
+.ai-input-bar {
+    display:flex; align-items:center; gap:8px;
+    padding:10px 12px;
+    border-top:1px solid var(--border, var(--ds-line));
+    flex-shrink:0;
+    background:var(--bg-card, var(--ds-surface));
+}
+#aiInput {
+    flex:1;
+    border:1.5px solid var(--border, var(--ds-line));
+    border-radius:20px;
+    padding:8px 14px;
+    font-size:13px;
+    outline:none;
+    background:var(--bg-input, var(--ds-surface-2));
+    color:var(--text-primary, var(--ds-ink));
+    font-family:inherit;
+    resize:none;
+    max-height:80px;
+    transition:border-color 0.15s;
+}
+#aiInput:focus { border-color:var(--ds-brand); }
+#aiInput::placeholder { color:var(--ds-ink-3); }
+#aiSendBtn {
+    width:36px; height:36px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--ds-brand),var(--ds-violet));
+    border:none; cursor:pointer; color:var(--ds-ink-inverse);
+    font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+    transition:opacity 0.15s, transform 0.15s;
+}
+#aiSendBtn:hover { opacity:0.88; transform:scale(1.05); }
+#aiSendBtn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+/* Mobile */
+@media (max-width: 480px) {
+    #aiChatWin { width:calc(100vw - 16px); right:8px; bottom:80px; }
+    #aiChatBtn { bottom:16px; right:16px; }
+}
+</style>
+</head>
+<body>
+<aside class="cp-sidebar" id="cpSidebar">
+
+    <!-- Logo -->
+    <div class="cp-logo">
+        <div class="cp-logo-icon"><i class="fa fa-tower-broadcast"></i></div>
+        <div>
+            <div class="cp-logo-text">ISP Portal</div>
+            <div class="cp-logo-sub">Customer Panel</div>
+        </div>
+    </div>
+
+    <!-- User card -->
+    <div style="padding:10px 10px 0;">
+        <div class="cp-user-card">
+            <div class="cp-user-av"></div>
+            <div style="min-width:0;">
+                <div class="cp-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    
+                </div>
+                <div class="cp-user-plan"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="cp-nav">
+        <div class="cp-nav-label">Main</div>
+        <a href="dashboard.php" class="cp-nav-link ">
+            <i class="fa fa-gauge-high"></i> Dashboard
+        </a>
+        <a href="usage.php" class="cp-nav-link ">
+            <i class="fa fa-chart-bar"></i> Usage
+        </a>
+        <a href="invoices.php" class="cp-nav-link ">
+            <i class="fa fa-file-invoice"></i> Invoices
+        </a>
+        <a href="renew.php" class="cp-nav-link ">
+            <i class="fa fa-rotate-right"></i> Renew Plan
+        </a>
+
+        <div class="cp-nav-label">Support</div>
+        <a href="tickets.php" class="cp-nav-link ">
+            <i class="fa fa-headset"></i> Support Tickets
+            
+            <span style="background:#ef4444;color:#fff;border-radius:20px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:auto;">
+                
+            </span>
+            
+        </a>
+        <a href="ticket_new.php" class="cp-nav-link ">
+            <i class="fa fa-plus-circle"></i> New Ticket
+        </a>
+
+        <a href="router.php" class="cp-nav-link ">
+            <i class="fa fa-router"></i> My Router
+        </a>
+
+        <div class="cp-nav-label">Account</div>
+        <a href="profile.php" class="cp-nav-link ">
+            <i class="fa fa-user-gear"></i> Profile
+        </a>
+        <a href="change_password.php" class="cp-nav-link ">
+            <i class="fa fa-key"></i> Change Password
+        </a>
+
+        <div style="border-top:1px solid rgba(255,255,255,0.07);margin:10px 4px;"></div>
+        <a href="logout.php" class="cp-nav-link danger">
+            <i class="fa fa-right-from-bracket"></i> Logout
+        </a>
+    </nav>
+
+</aside>
+
+<!-- ── Topbar ── -->
+<div class="cp-topbar" id="cpTopbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+        <button class="cp-icon-btn" id="sidebarToggle" title="Menu">
+            <i class="fa fa-bars"></i>
+        </button>
+        <span class="cp-topbar-title"></span>
+    </div>
+    <div class="cp-topbar-right">
+        <!-- Expiry info in topbar -->
+        
+        <div style="font-size:12px;color:;">
+            <i class="fa fa-calendar" style="margin-right:4px;"></i>
+            
+        </div>
+        
+        <!-- Theme toggle -->
+        <button class="cp-icon-btn" id="themeToggle" title="Toggle theme">
+            <i class="fa fa-" id="themeIcon"></i>
+        </button>
+    </div>
+</div>
+
+<!-- ── Main content wrapper ── -->
+
+<main class="cp-main" id="cpMain">
+<div class="cp-page-header">
+    <h2>Welcome back,  👋</h2>
+    <p> &nbsp;·&nbsp; </p>
+</div>
+
+<!-- Stat chips -->
+<div class="cp-stat-grid">
+    <div class="cp-stat">
+        <div class="cp-stat-icon" style="background:;color:;">
+            <i class="fa fa-"></i>
+        </div>
+        <div>
+            <div class="cp-stat-val" style="color:;"></div>
+            <div class="cp-stat-lbl">Connection</div>
+        </div>
+    </div>
+    <div class="cp-stat">
+        <div class="cp-stat-icon" style="background:;color:;">
+            <i class="fa fa-calendar-days"></i>
+        </div>
+        <div>
+            <div class="cp-stat-val" style="color:;">
+                
+            </div>
+            <div class="cp-stat-lbl">Days Left</div>
+        </div>
+    </div>
+    <div class="cp-stat">
+        <div class="cp-stat-icon" style="background:#dbeafe;color:#1d4ed8;">
+            <i class="fa fa-arrow-down"></i>
+        </div>
+        <div>
+            <div class="cp-stat-val"> GB</div>
+            <div class="cp-stat-lbl">DL This Month</div>
+        </div>
+    </div>
+    <div class="cp-stat">
+        <div class="cp-stat-icon" style="background:#dcfce7;color:#16a34a;">
+            <i class="fa fa-arrow-up"></i>
+        </div>
+        <div>
+            <div class="cp-stat-val"> GB</div>
+            <div class="cp-stat-lbl">UL This Month</div>
+        </div>
+    </div>
+    <div class="cp-stat">
+        <div class="cp-stat-icon" style="background:#ede9fe;color:#6d28d9;">
+            <i class="fa fa-headset"></i>
+        </div>
+        <div>
+            <div class="cp-stat-val"></div>
+            <div class="cp-stat-lbl">Open Tickets</div>
+        </div>
+    </div>
+    <div class="cp-stat">
+        <div class="cp-stat-icon" style="background:#ffedd5;color:#c2410c;">
+            <i class="fa fa-wallet"></i>
+        </div>
+        <div>
+            <div class="cp-stat-val">Rs </div>
+            <div class="cp-stat-lbl">Wallet</div>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;">
+
+<!-- Plan & Connection -->
+<div class="cp-card">
+    <div class="cp-card-head" style="border-left:4px solid #2563eb;">
+        <span><i class="fa fa-wifi" style="color:#2563eb;"></i> Plan & Connection</span>
+        <span class="cp-badge ">
+            <i class="fa fa-circle" style="font-size:7px;"></i> 
+        </span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-list-check"></i> Plan</span>
+        <span class="cp-info-val"><strong></strong></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-gauge-high"></i> Speed</span>
+        <span class="cp-info-val" style="color:#10b981;font-weight:700;"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-calendar-days"></i> Expiry</span>
+        <span class="cp-info-val" style="color:;">
+            
+            
+            <span class="cp-badge cb-amber" style="margin-left:6px;">
+                <i class="fa fa-clock" style="font-size:8px;"></i> +d grace
+            </span>
+            
+        </span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-tag"></i> Price</span>
+        <span class="cp-info-val">Rs /month</span>
+    </div>
+    
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-globe"></i> IP Address</span>
+        <span class="cp-info-val"><code style="background:rgba(37,99,235,0.08);color:#2563eb;padding:1px 7px;border-radius:5px;font-size:12px;"></code></span>
+    </div>
+    
+    <!-- Expiry progress bar -->
+    <div style="padding:12px 18px;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted);margin-bottom:5px;">
+            <span>Plan validity</span>
+            <span></span>
+        </div>
+        <div class="cp-progress">
+            <div class="cp-progress-bar " style="width:%;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Account Info -->
+<div class="cp-card">
+    <div class="cp-card-head" style="border-left:4px solid #10b981;">
+        <span><i class="fa fa-user" style="color:#10b981;"></i> Account Info</span>
+        <span class="cp-badge ">
+            
+        </span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-at"></i> Username</span>
+        <span class="cp-info-val"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-person"></i> Full Name</span>
+        <span class="cp-info-val"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-phone"></i> Phone</span>
+        <span class="cp-info-val"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-envelope"></i> Email</span>
+        <span class="cp-info-val"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-location-dot"></i> Address</span>
+        <span class="cp-info-val" style="font-size:12.5px;"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-sitemap"></i> Branch</span>
+        <span class="cp-info-val"></span>
+    </div>
+    <div style="padding:14px 18px;border-top:1px solid var(--border);">
+        <a href="profile.php" class="cp-btn cp-btn-gray cp-btn-sm" style="margin-right:8px;">
+            <i class="fa fa-pen"></i> Edit Profile
+        </a>
+        <a href="change_password.php" class="cp-btn cp-btn-gray cp-btn-sm">
+            <i class="fa fa-key"></i> Change Password
+        </a>
+    </div>
+</div>
+
+</div><!-- /grid -->
+
+<!-- Last invoice + quick actions -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+
+<!-- Last invoice -->
+<div class="cp-card">
+    <div class="cp-card-head" style="border-left:4px solid #8b5cf6;">
+        <span><i class="fa fa-file-invoice" style="color:#8b5cf6;"></i> Last Invoice</span>
+        <a href="invoices.php" class="cp-badge cb-blue" style="font-size:10px;text-decoration:none;">View All</a>
+    </div>
+    
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-hashtag"></i> Invoice #</span>
+        <span class="cp-info-val"></span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-money-bill"></i> Amount</span>
+        <span class="cp-info-val" style="font-weight:700;color:#16a34a;">Rs </span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-calendar-days"></i> Months</span>
+        <span class="cp-info-val"> month</span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-circle-dot"></i> Status</span>
+        <span class="cp-info-val">
+            <span class="cp-badge ">
+                
+            </span>
+        </span>
+    </div>
+    <div class="cp-info-row">
+        <span class="cp-info-lbl"><i class="fa fa-calendar"></i> Date</span>
+        <span class="cp-info-val"></span>
+    </div>
+    
+    <div style="padding:30px;text-align:center;color:var(--text-muted);">
+        <i class="fa fa-file-invoice" style="font-size:28px;display:block;margin-bottom:8px;color:#cbd5e1;"></i>
+        No invoices yet
+    </div>
+    
+</div>
+
+<!-- Quick Actions -->
+<div class="cp-card">
+    <div class="cp-card-head" style="border-left:4px solid #f59e0b;">
+        <span><i class="fa fa-bolt" style="color:#f59e0b;"></i> Quick Actions</span>
+    </div>
+    <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <a href="renew.php" class="cp-btn cp-btn-green" style="justify-content:center;">
+            <i class="fa fa-rotate-right"></i> Renew Plan
+        </a>
+        <a href="ticket_new.php" class="cp-btn cp-btn-primary" style="justify-content:center;">
+            <i class="fa fa-headset"></i> New Ticket
+        </a>
+        <a href="usage.php" class="cp-btn cp-btn-gray" style="justify-content:center;">
+            <i class="fa fa-chart-bar"></i> My Usage
+        </a>
+        <a href="invoices.php" class="cp-btn cp-btn-gray" style="justify-content:center;">
+            <i class="fa fa-file-invoice"></i> Invoices
+        </a>
+        <a href="profile.php" class="cp-btn cp-btn-gray" style="justify-content:center;">
+            <i class="fa fa-user-gear"></i> Profile
+        </a>
+        <a href="tickets.php" class="cp-btn cp-btn-gray" style="justify-content:center;">
+            <i class="fa fa-ticket"></i> Tickets
+            <span style="background:#ef4444;color:#fff;border-radius:20px;padding:0 5px;font-size:10px;"></span>
+        </a>
+        <a href="change_password.php" class="cp-btn cp-btn-gray" style="justify-content:center;">
+            <i class="fa fa-key"></i> Password
+        </a>
+    </div>
+</div>
+
+</div>
+
+</main></body></html>
+
+</main>
+</body>
+</html>

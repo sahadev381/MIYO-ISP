@@ -1,0 +1,629 @@
+/* ============================================================================
+   ISP SYSTEM — DESIGN SYSTEM :: TOKENS
+   ----------------------------------------------------------------------------
+   Single source of truth. Nothing in this file depends on another DS file.
+
+   Layers:
+     1. Canonical tokens        --ds-*
+     2. Dark theme              body.dark
+     3. Legacy aliases          maps the 72 variables theme.css already uses,
+                                so every existing page adopts the new palette
+                                without a single markup change.
+
+   Direction: VIVID GRADIENT GLASS.
+   Indigo → violet → magenta brand ramp over a lavender-tinted canvas, glass
+   panels, coloured glow instead of grey shadow. Colour is allowed to carry
+   the interface here; the old warm-paper palette was too quiet for a product
+   that wants to feel current.
+
+   Colour space is oklch: perceptually uniform, so light/dark variants keep the
+   same apparent contrast. Pure #fff / #000 is never used as a surface.
+   ========================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ── Brand ramp ──────────────────────────────────────────────────────────
+     Three stops, not one, so gradients stay in the same hue family and never
+     drift into a different colour name. */
+  --ds-brand:            oklch(0.585 0.212 277);   /* indigo */
+  --ds-brand-hover:      oklch(0.535 0.222 277);
+  --ds-brand-active:     oklch(0.485 0.218 277);
+  --ds-brand-ink:        oklch(0.995 0.004 277);
+  --ds-brand-soft:       oklch(0.955 0.028 277);
+  --ds-brand-soft-line:  oklch(0.890 0.062 277);
+
+  --ds-brand-2:          oklch(0.600 0.248 296);   /* violet */
+  --ds-brand-3:          oklch(0.665 0.238 340);   /* magenta */
+  --ds-accent:           oklch(0.760 0.132 200);   /* cyan */
+
+  /* ── Gradients ───────────────────────────────────────────────────────────
+     One definition per family. Nothing else in the system invents a gradient. */
+  --ds-grad-brand: linear-gradient(135deg,
+                     oklch(0.585 0.212 277) 0%,
+                     oklch(0.600 0.248 296) 52%,
+                     oklch(0.665 0.238 340) 100%);
+  --ds-grad-brand-soft: linear-gradient(135deg,
+                     oklch(0.960 0.030 277) 0%,
+                     oklch(0.958 0.034 300) 55%,
+                     oklch(0.962 0.030 335) 100%);
+  --ds-grad-violet: linear-gradient(135deg, oklch(0.615 0.235 292), oklch(0.665 0.215 320));
+  --ds-grad-cyan:   linear-gradient(135deg, oklch(0.700 0.135 215), oklch(0.775 0.130 185));
+  --ds-grad-mint:   linear-gradient(135deg, oklch(0.690 0.160 162), oklch(0.780 0.145 190));
+  --ds-grad-amber:  linear-gradient(135deg, oklch(0.745 0.160 68),  oklch(0.800 0.150 92));
+  --ds-grad-rose:   linear-gradient(135deg, oklch(0.620 0.215 18),  oklch(0.680 0.205 348));
+  --ds-grad-sheen:  linear-gradient(180deg,
+                     oklch(1 0 0 / 0.55) 0%,
+                     oklch(1 0 0 / 0) 100%);
+  /* Table header band — a touch more saturated than brand-soft so the band
+     reads as a band and not as a slightly off-white strip. */
+  --ds-grad-table-head: linear-gradient(95deg,
+                     oklch(0.912 0.070 277) 0%,
+                     oklch(0.916 0.066 300) 52%,
+                     oklch(0.922 0.058 332) 100%);
+  /* Gloss layered over the band. Kept separate from the band itself so the
+     dark theme can drop it to a whisper without redefining the gradient. */
+  --ds-table-head-sheen: linear-gradient(180deg,
+                     oklch(1 0 0 / 0.62) 0%,
+                     oklch(1 0 0 / 0.10) 55%,
+                     oklch(1 0 0 / 0) 100%);
+  /* The hairline that separates the band from the first data row. */
+  --ds-table-head-rule:  oklch(0.735 0.135 285);
+  /* Row hover wash — brand-tinted, one step stronger than brand-soft. */
+  --ds-table-hover:      oklch(0.952 0.036 288);
+
+  /* Page backdrop. Two off-screen radials keep the canvas from reading flat
+     without tinting any component that sits on it. */
+  --ds-grad-mesh:
+    radial-gradient(1000px 560px at 10% -10%, oklch(0.885 0.085 277 / 0.75), transparent 68%),
+    radial-gradient(820px 520px at 94% 2%,    oklch(0.895 0.075 322 / 0.66), transparent 70%),
+    radial-gradient(760px 460px at 50% 112%,  oklch(0.905 0.062 200 / 0.52), transparent 68%);
+
+  /* ── Surfaces ───────────────────────────────────────────────────────────
+     Slight lavender cast so glass panels read as glass rather than grey. */
+  --ds-canvas:           oklch(0.972 0.014 285);
+  --ds-surface:          oklch(0.999 0.002 285);
+  --ds-surface-2:        oklch(0.966 0.014 285);
+  --ds-surface-3:        oklch(0.940 0.020 285);
+  --ds-overlay:          oklch(0.20 0.030 285 / 0.48);
+
+  /* ── Glass ─────────────────────────────────────────────────────────────── */
+  --ds-glass:            oklch(1 0 0 / 0.64);
+  --ds-glass-2:          oklch(1 0 0 / 0.46);
+  --ds-glass-line:       oklch(1 0 0 / 0.70);
+  --ds-blur:             16px;
+
+  /* ── Lines ─────────────────────────────────────────────────────────────── */
+  --ds-line:             oklch(0.912 0.020 285);
+  --ds-line-soft:        oklch(0.945 0.014 285);
+  --ds-line-strong:      oklch(0.855 0.030 285);
+
+  /* ── Ink ───────────────────────────────────────────────────────────────── */
+  --ds-ink:              oklch(0.235 0.038 285);
+  --ds-ink-2:            oklch(0.455 0.035 285);
+  --ds-ink-3:            oklch(0.605 0.028 285);
+  --ds-ink-inverse:      oklch(0.995 0.004 285);
+
+  /* Ink for the two bright gradient fills that cannot take white text */
+  --ds-ink-on-amber:     oklch(0.270 0.055 68);
+  --ds-ink-on-cyan:      oklch(0.230 0.045 215);
+
+  /* ── State ─────────────────────────────────────────────────────────────── */
+  --ds-success:          oklch(0.600 0.155 158);
+  --ds-success-soft:     oklch(0.950 0.045 158);
+  --ds-success-line:     oklch(0.878 0.085 158);
+
+  --ds-warning:          oklch(0.700 0.160 68);
+  --ds-warning-soft:     oklch(0.962 0.050 78);
+  --ds-warning-line:     oklch(0.888 0.095 78);
+
+  --ds-danger:           oklch(0.585 0.205 22);
+  --ds-danger-soft:      oklch(0.955 0.035 22);
+  --ds-danger-line:      oklch(0.885 0.070 22);
+
+  --ds-info:             oklch(0.590 0.155 250);
+  --ds-info-soft:        oklch(0.952 0.035 250);
+  --ds-info-line:        oklch(0.880 0.068 250);
+
+  --ds-violet:           oklch(0.580 0.225 296);
+  --ds-violet-soft:      oklch(0.955 0.035 296);
+
+  /* ── Typography ───────────────────────────────────────────────────────────
+     Plus Jakarta Sans = geometric with open apertures, reads modern at 13px
+     where Archivo read technical. JetBrains Mono stays for columnar data. */
+  --ds-font-ui:    "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui,
+                   -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-font-data:  "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+                   Consolas, monospace;
+
+  /* Fluid scale */
+  --ds-text-2xs:  0.6875rem;                                    /* 11px */
+  --ds-text-xs:   0.75rem;                                      /* 12px */
+  --ds-text-sm:   0.8125rem;                                    /* 13px */
+  --ds-text-base: 0.875rem;                                     /* 14px */
+  --ds-text-md:   0.9375rem;                                    /* 15px */
+  --ds-text-lg:   clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --ds-text-xl:   clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+  --ds-text-2xl:  clamp(1.375rem, 1.24rem + 0.65vw, 1.625rem);
+  --ds-text-3xl:  clamp(1.75rem, 1.5rem + 1.2vw, 2.25rem);
+
+  --ds-leading-tight: 1.18;
+  --ds-leading-snug:  1.35;
+  --ds-leading:       1.55;
+
+  --ds-weight-normal: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-bold:   700;
+
+  --ds-tracking-tight: -0.015em;
+  --ds-tracking-wide:   0.045em;
+  --ds-tracking-wider:  0.08em;
+
+  /* ── Space: 4px base ──────────────────────────────────────────────────── */
+  --ds-space-0:  0;
+  --ds-space-1:  0.25rem;   /*  4 */
+  --ds-space-2:  0.5rem;    /*  8 */
+  --ds-space-3:  0.75rem;   /* 12 */
+  --ds-space-4:  1rem;      /* 16 */
+  --ds-space-5:  1.25rem;   /* 20 */
+  --ds-space-6:  1.5rem;    /* 24 */
+  --ds-space-8:  2rem;      /* 32 */
+  --ds-space-10: 2.5rem;    /* 40 */
+  --ds-space-12: 3rem;      /* 48 */
+  --ds-space-16: 4rem;      /* 64 */
+
+  /* ── Radius: soft and confident ───────────────────────────────────────── */
+  --ds-radius-xs:   6px;
+  --ds-radius-sm:   9px;
+  --ds-radius:      12px;
+  --ds-radius-lg:   16px;
+  --ds-radius-xl:   22px;
+  --ds-radius-full: 999px;
+
+  /* ── Elevation: colour-tinted, not grey ───────────────────────────────── */
+  --ds-shadow-xs: 0 1px 2px oklch(0.35 0.06 285 / 0.06);
+  --ds-shadow-sm: 0 2px 6px -1px oklch(0.35 0.06 285 / 0.08),
+                  0 1px 3px oklch(0.35 0.06 285 / 0.05);
+  --ds-shadow-md: 0 10px 26px -8px oklch(0.35 0.07 285 / 0.16),
+                  0 2px 6px -2px oklch(0.35 0.07 285 / 0.08);
+  --ds-shadow-lg: 0 26px 60px -18px oklch(0.30 0.09 285 / 0.28),
+                  0 8px 20px -10px oklch(0.30 0.09 285 / 0.16);
+
+  /* Glow — used for primary actions and active nav only, never for layout */
+  --ds-glow:        0 10px 30px -10px oklch(0.585 0.212 277 / 0.55);
+  --ds-glow-violet: 0 10px 30px -10px oklch(0.600 0.248 296 / 0.50);
+  --ds-glow-cyan:   0 10px 30px -10px oklch(0.700 0.135 210 / 0.45);
+  --ds-glow-mint:   0 10px 30px -10px oklch(0.690 0.160 162 / 0.45);
+  --ds-glow-amber:  0 10px 30px -10px oklch(0.745 0.160 68  / 0.45);
+  --ds-glow-rose:   0 10px 30px -10px oklch(0.620 0.215 18  / 0.45);
+
+  --ds-ring:        0 0 0 3px oklch(0.585 0.212 277 / 0.30);
+  --ds-ring-danger: 0 0 0 3px oklch(0.585 0.205 22 / 0.26);
+
+  /* ── Motion: exponential ease-out, short ──────────────────────────────── */
+  --ds-ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-ease-in:   cubic-bezier(0.4, 0, 1, 1);
+  --ds-dur-fast:  120ms;
+  --ds-dur:       180ms;
+  --ds-dur-slow:  300ms;
+
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  --ds-sidebar-w:           264px;
+  --ds-sidebar-w-collapsed: 76px;
+  --ds-topbar-h:            62px;
+  --ds-crumb-h:             34px;
+  --ds-content-max:         1600px;
+  --ds-content-pad:         clamp(1rem, 0.5rem + 1.8vw, 2rem);
+  --ds-z-drawer:   60;
+  --ds-z-backdrop: 55;
+  --ds-z-topbar:   40;
+  --ds-z-dropdown: 70;
+  --ds-z-modal:    90;
+  --ds-z-toast:    100;
+
+  /* ── Data density ─────────────────────────────────────────────────────── */
+  --ds-row-h:        42px;
+  --ds-row-h-compact: 34px;
+  --ds-field-h:      40px;
+}
+
+/* ============================================================================
+   DARK THEME — body.dark
+   This is where the product looks its best: deep indigo-black, neon accents,
+   glass panels that actually read as glass.
+   ========================================================================= */
+body.dark,
+/* Applied to <html> by header.php's inline script before first paint, so a
+   dark-mode user never sees a white flash. Removed once <body> exists and
+   carries .dark itself. */
+html[data-ds-theme="dark"] {
+  color-scheme: dark;
+
+  --ds-brand:            oklch(0.700 0.185 280);
+  --ds-brand-hover:      oklch(0.755 0.180 280);
+  --ds-brand-active:     oklch(0.800 0.170 280);
+  --ds-brand-ink:        oklch(0.985 0.008 280);
+  --ds-brand-soft:       oklch(0.310 0.075 282);
+  --ds-brand-soft-line:  oklch(0.410 0.095 282);
+
+  --ds-brand-2:          oklch(0.720 0.205 298);
+  --ds-brand-3:          oklch(0.750 0.190 342);
+  --ds-accent:           oklch(0.820 0.130 198);
+
+  --ds-grad-brand: linear-gradient(135deg,
+                     oklch(0.660 0.200 277) 0%,
+                     oklch(0.700 0.215 298) 52%,
+                     oklch(0.735 0.195 340) 100%);
+  --ds-grad-brand-soft: linear-gradient(135deg,
+                     oklch(0.300 0.070 277) 0%,
+                     oklch(0.310 0.078 300) 55%,
+                     oklch(0.320 0.070 335) 100%);
+  --ds-grad-violet: linear-gradient(135deg, oklch(0.660 0.200 292), oklch(0.700 0.185 322));
+  --ds-grad-cyan:   linear-gradient(135deg, oklch(0.700 0.140 215), oklch(0.800 0.125 185));
+  --ds-grad-mint:   linear-gradient(135deg, oklch(0.680 0.150 162), oklch(0.790 0.135 192));
+  --ds-grad-amber:  linear-gradient(135deg, oklch(0.760 0.155 68),  oklch(0.830 0.140 92));
+  --ds-grad-rose:   linear-gradient(135deg, oklch(0.660 0.195 18),  oklch(0.720 0.180 348));
+  --ds-grad-sheen:  linear-gradient(180deg,
+                     oklch(1 0 0 / 0.08) 0%,
+                     oklch(1 0 0 / 0) 100%);
+  --ds-grad-table-head: linear-gradient(95deg,
+                     oklch(0.298 0.078 277) 0%,
+                     oklch(0.312 0.076 300) 55%,
+                     oklch(0.320 0.068 330) 100%);
+  --ds-table-head-sheen: linear-gradient(180deg,
+                     oklch(1 0 0 / 0.10) 0%,
+                     oklch(1 0 0 / 0.02) 55%,
+                     oklch(1 0 0 / 0) 100%);
+  --ds-table-head-rule:  oklch(0.520 0.130 285);
+  --ds-table-hover:      oklch(0.300 0.048 285);
+
+  --ds-grad-mesh:
+    radial-gradient(1000px 580px at 8% -12%, oklch(0.46 0.155 282 / 0.55), transparent 68%),
+    radial-gradient(880px 540px at 96% 0%,   oklch(0.44 0.150 320 / 0.46), transparent 70%),
+    radial-gradient(760px 460px at 50% 112%, oklch(0.42 0.120 210 / 0.36), transparent 68%);
+
+  --ds-canvas:           oklch(0.168 0.026 285);
+  --ds-surface:          oklch(0.216 0.030 285);
+  --ds-surface-2:        oklch(0.258 0.034 285);
+  --ds-surface-3:        oklch(0.302 0.038 285);
+  --ds-overlay:          oklch(0.10 0.025 285 / 0.70);
+
+  --ds-glass:            oklch(0.235 0.032 285 / 0.72);
+  --ds-glass-2:          oklch(0.270 0.036 285 / 0.55);
+  --ds-glass-line:       oklch(1 0 0 / 0.10);
+
+  --ds-line:             oklch(0.330 0.036 285);
+  --ds-line-soft:        oklch(0.278 0.032 285);
+  --ds-line-strong:      oklch(0.410 0.042 285);
+
+  --ds-ink:              oklch(0.972 0.008 285);
+  --ds-ink-2:            oklch(0.812 0.022 285);
+  --ds-ink-3:            oklch(0.660 0.030 285);
+  --ds-ink-inverse:      oklch(0.180 0.028 285);
+
+  --ds-ink-on-amber:     oklch(0.250 0.050 68);
+  --ds-ink-on-cyan:      oklch(0.210 0.040 215);
+
+  --ds-success:          oklch(0.760 0.165 160);
+  --ds-success-soft:     oklch(0.300 0.070 160);
+  --ds-success-line:     oklch(0.400 0.090 160);
+
+  --ds-warning:          oklch(0.825 0.155 78);
+  --ds-warning-soft:     oklch(0.330 0.070 78);
+  --ds-warning-line:     oklch(0.430 0.090 78);
+
+  --ds-danger:           oklch(0.715 0.190 22);
+  --ds-danger-soft:      oklch(0.320 0.085 22);
+  --ds-danger-line:      oklch(0.420 0.110 22);
+
+  --ds-info:             oklch(0.735 0.145 250);
+  --ds-info-soft:        oklch(0.315 0.070 250);
+  --ds-info-line:        oklch(0.415 0.090 250);
+
+  --ds-violet:           oklch(0.745 0.190 296);
+  --ds-violet-soft:      oklch(0.320 0.080 296);
+
+  --ds-shadow-xs: 0 1px 2px oklch(0 0 0 / 0.30);
+  --ds-shadow-sm: 0 2px 8px -2px oklch(0 0 0 / 0.45), 0 1px 3px oklch(0 0 0 / 0.30);
+  --ds-shadow-md: 0 12px 30px -10px oklch(0 0 0 / 0.60), 0 3px 8px -3px oklch(0 0 0 / 0.40);
+  --ds-shadow-lg: 0 30px 70px -20px oklch(0 0 0 / 0.75), 0 10px 24px -12px oklch(0 0 0 / 0.50);
+
+  --ds-glow:        0 10px 34px -10px oklch(0.700 0.185 280 / 0.55);
+  --ds-glow-violet: 0 10px 34px -10px oklch(0.720 0.205 298 / 0.52);
+  --ds-glow-cyan:   0 10px 34px -10px oklch(0.760 0.135 205 / 0.48);
+  --ds-glow-mint:   0 10px 34px -10px oklch(0.720 0.150 165 / 0.48);
+  --ds-glow-amber:  0 10px 34px -10px oklch(0.790 0.150 72  / 0.48);
+  --ds-glow-rose:   0 10px 34px -10px oklch(0.690 0.190 18  / 0.48);
+
+  --ds-ring:        0 0 0 3px oklch(0.700 0.185 280 / 0.35);
+  --ds-ring-danger: 0 0 0 3px oklch(0.715 0.190 22 / 0.32);
+}
+
+/* ============================================================================
+   LEGACY ALIASES
+   theme.css declares these 72 variables and every existing page styles itself
+   from them. Re-pointing them here means the whole product picks up the new
+   palette and type scale with zero markup edits.
+   ========================================================================= */
+:root,
+body.dark {
+  /* Fonts */
+  --font-sans: var(--ds-font-ui);
+
+  /* Type scale */
+  --text-xs:   var(--ds-text-xs);
+  --text-sm:   var(--ds-text-sm);
+  --text-base: var(--ds-text-base);
+  --text-md:   var(--ds-text-md);
+  --text-lg:   var(--ds-text-lg);
+  --text-xl:   var(--ds-text-xl);
+  --text-2xl:  var(--ds-text-2xl);
+  --text-3xl:  var(--ds-text-3xl);
+
+  /* Radius */
+  --radius-sm:   var(--ds-radius-sm);
+  --radius:      var(--ds-radius);
+  --radius-lg:   var(--ds-radius-lg);
+  --radius-xl:   var(--ds-radius-xl);
+  --radius-full: var(--ds-radius-full);
+
+  /* Elevation */
+  --shadow-sm: var(--ds-shadow-xs);
+  --shadow:    var(--ds-shadow-sm);
+  --shadow-lg: var(--ds-shadow-md);
+
+  /* Surfaces */
+  --bg-main:          var(--ds-canvas);
+  --bg-card:          var(--ds-surface);
+  --bg-card-solid:    var(--ds-surface);
+  --bg-card-hover:    var(--ds-surface-2);
+  --bg-modal:         var(--ds-surface);
+  --bg-popup:         var(--ds-surface);
+  --bg-nas-card:      var(--ds-surface);
+  --bg-monitor-card:  var(--ds-surface);
+
+  /* Tables */
+  --bg-table:           var(--ds-surface);
+  --bg-table-box:       var(--ds-surface);
+  --bg-table-row:       var(--ds-surface);
+  --bg-table-row-alt:   var(--ds-surface-2);
+  --bg-table-row-hover: var(--ds-brand-soft);
+  --bg-table-header:    var(--ds-surface-2);
+
+  /* Inputs */
+  --bg-input:       var(--ds-surface-2);
+  --bg-input-focus: var(--ds-surface);
+
+  /* Lines */
+  --border-color: var(--ds-line);
+  --border-input: var(--ds-line-strong);
+  --border-table: var(--ds-line);
+
+  /* Ink */
+  --text-primary:      var(--ds-ink);
+  --text-main:         var(--ds-ink);
+  --text-table:        var(--ds-ink);
+  --text-secondary:    var(--ds-ink-2);
+  --text-muted:        var(--ds-ink-3);
+  --text-table-muted:  var(--ds-ink-3);
+
+  /* Semantic */
+  --primary:       var(--ds-brand);
+  --primary-hover: var(--ds-brand-hover);
+  --accent:        var(--ds-brand);
+  --success:       var(--ds-success);
+  --warning:       var(--ds-warning);
+  --danger:        var(--ds-danger);
+  --info:          var(--ds-info);
+  --purple:        var(--ds-violet);
+
+  /* Sidebar */
+  --sidebar-bg:         var(--ds-surface);
+  --sidebar-border:     var(--ds-line);
+  --sidebar-hover:      var(--ds-brand-soft);
+  --sidebar-active:     var(--ds-brand);
+  --sidebar-text:       var(--ds-ink-2);
+  --sidebar-text-hover: var(--ds-ink);
+  --sidebar-icon:       var(--ds-ink-3);
+  --sidebar-width:      var(--ds-sidebar-w);
+  --sidebar-collapsed:  var(--ds-sidebar-w-collapsed);
+
+  /* Topbar */
+  --topbar-bg:             var(--ds-surface);
+  --topbar-border:         var(--ds-line);
+  --topbar-shadow:         0 1px 0 var(--ds-line);
+  --topbar-height:         var(--ds-topbar-h);
+  --topbar-text:           var(--ds-ink);
+  --topbar-icon:           var(--ds-ink-2);
+  --topbar-icon-hover-bg:  var(--ds-brand-soft);
+  --topbar-icon-hover:     var(--ds-brand);
+
+  /* Breadcrumb */
+  --breadcrumb-bg:     var(--ds-surface-2);
+  --breadcrumb-border: var(--ds-line);
+  --breadcrumb-height: var(--ds-crumb-h);
+  --breadcrumb-text:   var(--ds-ink-3);
+  --breadcrumb-active: var(--ds-ink);
+}
+
+/* ============================================================================
+   FALLBACK — browsers without oklch()
+   ----------------------------------------------------------------------------
+   oklch() landed in Chrome 111 / Safari 15.4 / Firefox 113. Field staff run
+   cheap Android handsets whose WebView is frequently older than that. Without
+   a fallback those devices get *unset* colours, which on a data table means
+   black text on a black row. These are hand-picked sRGB equivalents, close
+   enough that nothing looks wrong — only less nuanced.
+   ========================================================================= */
+@supports not (color: oklch(0 0 0)) {
+  :root {
+    --ds-brand:           #5b4bf5;
+    --ds-brand-hover:     #4a39e8;
+    --ds-brand-active:    #3d2ed1;
+    --ds-brand-ink:       #ffffff;
+    --ds-brand-soft:      #ece9ff;
+    --ds-brand-soft-line: #cdc4ff;
+
+    --ds-brand-2:         #7c4dff;
+    --ds-brand-3:         #c74bdd;
+    --ds-accent:          #22c8d8;
+
+    --ds-grad-brand:      linear-gradient(135deg, #5b4bf5, #7c4dff 52%, #c74bdd);
+    --ds-grad-brand-soft: linear-gradient(135deg, #eeebff, #f0e9ff 55%, #fbe9fb);
+    --ds-grad-violet:     linear-gradient(135deg, #7c4dff, #9d5cf0);
+    --ds-grad-cyan:       linear-gradient(135deg, #2ba7d4, #35d0c4);
+    --ds-grad-mint:       linear-gradient(135deg, #16b57e, #3ad2a8);
+    --ds-grad-amber:      linear-gradient(135deg, #e79a2a, #f0bb3a);
+    --ds-grad-rose:       linear-gradient(135deg, #e8456a, #ef6a9b);
+    --ds-grad-sheen:      linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0));
+    --ds-grad-table-head: linear-gradient(95deg, #ddd3ff, #e0d4fd 55%, #e6d3f7);
+    --ds-table-head-sheen: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0.10) 55%, rgba(255,255,255,0));
+    --ds-table-head-rule:  #9d8ae8;
+    --ds-table-hover:      #efecfc;
+    --ds-grad-mesh:
+      radial-gradient(900px 520px at 12% -8%, rgba(139,120,255,0.20), transparent 70%),
+      radial-gradient(760px 480px at 92% 4%,  rgba(200,120,240,0.16), transparent 72%),
+      radial-gradient(680px 420px at 50% 108%, rgba(60,200,220,0.12), transparent 70%);
+
+    --ds-canvas:          #f4f3fb;
+    --ds-surface:         #ffffff;
+    --ds-surface-2:       #f2f1fa;
+    --ds-surface-3:       #e9e7f4;
+    --ds-overlay:         rgba(24, 22, 40, 0.48);
+
+    --ds-glass:           rgba(255, 255, 255, 0.64);
+    --ds-glass-2:         rgba(255, 255, 255, 0.46);
+    --ds-glass-line:      rgba(255, 255, 255, 0.70);
+
+    --ds-line:            #e2dff0;
+    --ds-line-soft:       #efedf7;
+    --ds-line-strong:     #cdc8e4;
+
+    --ds-ink:             #1e1b33;
+    --ds-ink-2:           #5b5675;
+    --ds-ink-3:           #8b86a3;
+    --ds-ink-inverse:     #ffffff;
+    --ds-ink-on-amber:    #4a2f0b;
+    --ds-ink-on-cyan:     #07323a;
+
+    --ds-success:         #10a05c;
+    --ds-success-soft:    #e2f8ec;
+    --ds-success-line:    #b6ebcf;
+
+    --ds-warning:         #d88a15;
+    --ds-warning-soft:    #fdf2dd;
+    --ds-warning-line:    #f5d9a4;
+
+    --ds-danger:          #d63a4a;
+    --ds-danger-soft:     #fde8ea;
+    --ds-danger-line:     #f7c2c8;
+
+    --ds-info:            #2f7ede;
+    --ds-info-soft:       #e6effc;
+    --ds-info-line:       #c0d8f7;
+
+    --ds-violet:          #6d3fd6;
+    --ds-violet-soft:     #efe9fd;
+
+    --ds-shadow-xs: 0 1px 2px rgba(46, 38, 88, 0.06);
+    --ds-shadow-sm: 0 2px 6px -1px rgba(46, 38, 88, 0.08), 0 1px 3px rgba(46, 38, 88, 0.05);
+    --ds-shadow-md: 0 10px 26px -8px rgba(46, 38, 88, 0.16), 0 2px 6px -2px rgba(46, 38, 88, 0.08);
+    --ds-shadow-lg: 0 26px 60px -18px rgba(40, 30, 80, 0.28), 0 8px 20px -10px rgba(40, 30, 80, 0.16);
+
+    --ds-glow:        0 10px 30px -10px rgba(91, 75, 245, 0.55);
+    --ds-glow-violet: 0 10px 30px -10px rgba(124, 77, 255, 0.50);
+    --ds-glow-cyan:   0 10px 30px -10px rgba(34, 200, 216, 0.45);
+    --ds-glow-mint:   0 10px 30px -10px rgba(22, 181, 126, 0.45);
+    --ds-glow-amber:  0 10px 30px -10px rgba(231, 154, 42, 0.45);
+    --ds-glow-rose:   0 10px 30px -10px rgba(232, 69, 106, 0.45);
+
+    --ds-ring:        0 0 0 3px rgba(91, 75, 245, 0.30);
+    --ds-ring-danger: 0 0 0 3px rgba(214, 58, 74, 0.26);
+  }
+
+  body.dark,
+  html[data-ds-theme="dark"] {
+    --ds-brand:           #9d8bff;
+    --ds-brand-hover:     #b0a2ff;
+    --ds-brand-active:    #c3b8ff;
+    --ds-brand-ink:       #14112b;
+    --ds-brand-soft:      #2e2660;
+    --ds-brand-soft-line: #423790;
+
+    --ds-brand-2:         #b18cff;
+    --ds-brand-3:         #e07ad4;
+    --ds-accent:          #5fe0ec;
+
+    --ds-grad-brand:      linear-gradient(135deg, #8b7bff, #b18cff 52%, #e07ad4);
+    --ds-grad-brand-soft: linear-gradient(135deg, #2b2456, #302758 55%, #3a2550);
+    --ds-grad-violet:     linear-gradient(135deg, #9d8bff, #b98cff);
+    --ds-grad-cyan:       linear-gradient(135deg, #4aa8d8, #5fe0ec);
+    --ds-grad-mint:       linear-gradient(135deg, #43c295, #5fdcb8);
+    --ds-grad-amber:      linear-gradient(135deg, #e0a84a, #f0c85f);
+    --ds-grad-rose:       linear-gradient(135deg, #e0708c, #ef8fb0);
+    --ds-grad-sheen:      linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0));
+    --ds-grad-table-head: linear-gradient(95deg, #2b2456, #302758 55%, #3a2550);
+    --ds-table-head-sheen: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0));
+    --ds-table-head-rule:  #7a6ad0;
+    --ds-table-hover:      #2d2749;
+    --ds-grad-mesh:
+      radial-gradient(900px 540px at 10% -10%, rgba(110, 90, 255, 0.30), transparent 70%),
+      radial-gradient(820px 520px at 94% 2%,  rgba(180, 90, 230, 0.24), transparent 72%),
+      radial-gradient(700px 440px at 50% 110%, rgba(60, 180, 210, 0.18), transparent 70%);
+
+    --ds-canvas:          #14121f;
+    --ds-surface:         #1c1930;
+    --ds-surface-2:       #241f3d;
+    --ds-surface-3:       #2d2749;
+    --ds-overlay:         rgba(8, 6, 18, 0.70);
+
+    --ds-glass:           rgba(32, 27, 55, 0.72);
+    --ds-glass-2:         rgba(38, 32, 64, 0.55);
+    --ds-glass-line:      rgba(255, 255, 255, 0.10);
+
+    --ds-line:            #332c52;
+    --ds-line-soft:       #28223f;
+    --ds-line-strong:     #443a68;
+
+    --ds-ink:             #f4f2ff;
+    --ds-ink-2:           #c2bcdc;
+    --ds-ink-3:           #948cb4;
+    --ds-ink-inverse:     #17142a;
+    --ds-ink-on-amber:    #3a2708;
+    --ds-ink-on-cyan:     #06303a;
+
+    --ds-success:         #4ddba0;
+    --ds-success-soft:    #1d3d32;
+    --ds-success-line:    #2c5a49;
+
+    --ds-warning:         #f0be5c;
+    --ds-warning-soft:    #3d3220;
+    --ds-warning-line:    #5c4a2f;
+
+    --ds-danger:          #f0707f;
+    --ds-danger-soft:     #3f2430;
+    --ds-danger-line:     #5e3745;
+
+    --ds-info:            #6aa8f0;
+    --ds-info-soft:       #202d47;
+    --ds-info-line:       #31456a;
+
+    --ds-violet:          #b48cff;
+    --ds-violet-soft:     #302552;
+
+    --ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --ds-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.30);
+    --ds-shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.60), 0 3px 8px -3px rgba(0, 0, 0, 0.40);
+    --ds-shadow-lg: 0 30px 70px -20px rgba(0, 0, 0, 0.75), 0 10px 24px -12px rgba(0, 0, 0, 0.50);
+
+    --ds-glow:        0 10px 34px -10px rgba(157, 139, 255, 0.55);
+    --ds-glow-violet: 0 10px 34px -10px rgba(177, 140, 255, 0.52);
+    --ds-glow-cyan:   0 10px 34px -10px rgba(95, 224, 236, 0.48);
+    --ds-glow-mint:   0 10px 34px -10px rgba(77, 219, 160, 0.48);
+    --ds-glow-amber:  0 10px 34px -10px rgba(240, 190, 92, 0.48);
+    --ds-glow-rose:   0 10px 34px -10px rgba(240, 112, 127, 0.48);
+
+    --ds-ring:        0 0 0 3px rgba(157, 139, 255, 0.35);
+    --ds-ring-danger: 0 0 0 3px rgba(240, 112, 127, 0.32);
+  }
+}

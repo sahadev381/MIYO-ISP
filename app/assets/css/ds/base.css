@@ -1,0 +1,189 @@
+/* ============================================================================
+   ISP SYSTEM — DESIGN SYSTEM :: BASE
+   Element-level defaults. No classes, no layout, no components.
+   ========================================================================= */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Sidebar drawer must not cause horizontal scroll on phones */
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-ui);
+  font-size: var(--ds-text-base);
+  line-height: var(--ds-leading);
+  font-weight: var(--ds-weight-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv05" 1;   /* Archivo: single-storey a is easier at 13px */
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Headings: tight, low-contrast tracking, never bigger than it needs ──── */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--ds-space-2);
+  font-weight: var(--ds-weight-bold);
+  line-height: var(--ds-leading-tight);
+  letter-spacing: var(--ds-tracking-tight);
+  color: var(--ds-ink);
+}
+h1 { font-size: var(--ds-text-3xl); }
+h2 { font-size: var(--ds-text-2xl); }
+h3 { font-size: var(--ds-text-xl); }
+h4 { font-size: var(--ds-text-lg); }
+h5 { font-size: var(--ds-text-md); }
+h6 { font-size: var(--ds-text-base); }
+
+p { margin: 0 0 var(--ds-space-3); }
+
+a {
+  color: var(--ds-link);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  transition: color var(--ds-dur-fast) var(--ds-ease);
+}
+a:hover { color: var(--ds-brand-hover); text-decoration: underline; }
+
+small { font-size: var(--ds-text-xs); }
+
+strong, b { font-weight: var(--ds-weight-bold); }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--ds-line);
+  margin: var(--ds-space-4) 0;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+/* ── Numerals: anything comparable in a column gets tabular figures ──────── */
+code, kbd, samp, pre {
+  font-family: var(--ds-font-data);
+  font-size: 0.92em;
+  font-variant-ligatures: none;
+}
+
+code {
+  padding: 0.12em 0.4em;
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line-soft);
+  color: var(--ds-ink);
+}
+
+pre {
+  margin: 0 0 var(--ds-space-4);
+  padding: var(--ds-space-4);
+  overflow-x: auto;
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line);
+  line-height: var(--ds-leading-snug);
+}
+pre code { padding: 0; border: 0; background: none; }
+
+/* ── Forms inherit typography; the DS components style the rest ──────────── */
+button, input, select, textarea, optgroup {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button { cursor: pointer; }
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+label { display: inline-block; }
+
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: var(--ds-weight-bold); }
+
+/* ── Focus: visible, brand-tinted, never removed ─────────────────────────── */
+:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--ds-brand);
+  outline-offset: 2px;
+  border-radius: var(--ds-radius-xs);
+}
+
+/* Mouse users don't get rings on buttons they clicked */
+.ds-btn:focus:not(:focus-visible) { outline: none; }
+
+/* ── Selection ───────────────────────────────────────────────────────────── */
+::selection {
+  background: var(--ds-brand-soft);
+  color: var(--ds-ink);
+}
+
+/* ── Scrollbars: thin, themed, only where content actually scrolls ───────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-line-strong) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--ds-line-strong);
+  border: 3px solid transparent;
+  border-radius: var(--ds-radius-full);
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: var(--ds-ink-3); }
+
+/* ── Micro-label: the small uppercase tag used above fields and stats ────── */
+.ds-eyebrow {
+  display: block;
+  font-size: var(--ds-text-2xs);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: var(--ds-tracking-wider);
+  text-transform: uppercase;
+  color: var(--ds-ink-3);
+}
+
+/* ── Data text: mono, tabular, for numbers that must align ───────────────── */
+.ds-num {
+  font-family: var(--ds-font-data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.01em;
+}
+
+/* ── Reduced motion: honour the OS setting everywhere ────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Print: ops staff do print reports ───────────────────────────────────── */
+@media print {
+  .ds-sidebar,
+  .ds-topbar,
+  .ds-backdrop,
+  .ds-no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  .ds-content { padding: 0 !important; }
+  a[href]::after { content: ""; }
+}

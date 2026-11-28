@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISP System — Installation Manual v1.0</title>
+<style>
+  :root { --ink:#1b2030; --muted:#5c6478; --line:#e3e7f0; --brand:#4f46e5; --bg:#f6f7fb; --code:#111827; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 22px 80px; }
+  header { background:linear-gradient(135deg,#312e81,#4f46e5 60%,#7c3aed); color:#fff;
+            padding:52px 22px 44px; margin-bottom:34px; }
+  header .inner { max-width:1000px; margin:0 auto; }
+  header .kicker { letter-spacing:.18em; text-transform:uppercase; font-size:11px; opacity:.8; }
+  header h1 { margin:10px 0 8px; font-size:34px; letter-spacing:-.02em; }
+  header p { margin:0; opacity:.9; }
+  .badges { margin-top:20px; display:flex; gap:8px; flex-wrap:wrap; }
+  .badge { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+            padding:5px 11px; border-radius:999px; font-size:12px; }
+  .layout { display:grid; grid-template-columns:220px 1fr; gap:34px; align-items:start; }
+  nav { position:sticky; top:20px; background:#fff; border:1px solid var(--line);
+         border-radius:12px; padding:18px 16px; font-size:13px; }
+  nav strong { display:block; margin-bottom:10px; font-size:11px; letter-spacing:.12em;
+                text-transform:uppercase; color:var(--muted); }
+  nav ol { list-style:none; margin:0; padding:0; counter-reset:t; }
+  nav li { counter-increment:t; margin:7px 0; padding-left:22px; position:relative; }
+  nav li::before { content:counter(t); position:absolute; left:0; top:2px; width:16px; height:16px;
+                    border-radius:5px; background:#eef0ff; color:var(--brand);
+                    font-size:10px; text-align:center; line-height:16px; font-weight:700; }
+  nav a { color:var(--ink); text-decoration:none; }
+  nav a:hover { color:var(--brand); }
+  article { background:#fff; border:1px solid var(--line); border-radius:14px;
+             padding:38px 44px; box-shadow:0 8px 30px rgba(30,35,70,.05); min-width:0; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  h2 { font-size:22px; margin:44px 0 14px; padding-top:14px; border-top:1px solid var(--line);
+        letter-spacing:-.01em; }
+  h3 { font-size:17px; margin:28px 0 10px; }
+  h4 { font-size:15px; margin:20px 0 8px; }
+  p { margin:10px 0; }
+  a { color:var(--brand); }
+  code { background:#eef1f8; color:#b91c5c; padding:1px 5px; border-radius:4px;
+          font:13px/1.5 "SFMono-Regular",Consolas,"Liberation Mono",monospace; }
+  pre.code { background:var(--code); color:#e5e7eb; border-radius:10px; padding:16px 18px;
+              overflow-x:auto; margin:14px 0; position:relative; }
+  pre.code::before { content:attr(data-lang); position:absolute; right:12px; top:8px;
+                      font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#7c869e; }
+  pre.code code { background:none; color:inherit; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:13.5px; display:block; overflow-x:auto; }
+  th,td { border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  th { background:#f2f4fb; font-weight:650; white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfe; }
+  ul { padding-left:22px; margin:10px 0; }
+  li { margin:5px 0; }
+  .box { display:inline-block; width:14px; height:14px; border:1.5px solid #b6bdd0;
+          border-radius:3px; margin-right:8px; vertical-align:-2px; }
+  .box.checked { background:var(--brand); border-color:var(--brand); color:#fff;
+                  font-size:10px; text-align:center; line-height:12px; }
+  blockquote { margin:14px 0; padding:10px 16px; background:#fff8e6;
+                border-left:4px solid #f0b429; border-radius:0 8px 8px 0; color:#6b5312; }
+  hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:34px; }
+  @media (max-width:860px) { .layout { grid-template-columns:1fr; } nav { position:static; } article { padding:26px 20px; } }
+  @media print { body { background:#fff; } nav { display:none; } .layout { display:block; }
+                  article { border:0; box-shadow:none; padding:0; } header { padding:24px; }
+                  pre.code { white-space:pre-wrap; } h2 { page-break-after:avoid; } }
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <div class="kicker">Deployment documentation</div>
+  <h1>ISP System — Installation Manual</h1>
+  <p>Full-stack one-line installer &middot; Ubuntu 22.04 LTS &middot; PHP 8.4 / FreeRADIUS 3 / GenieACS 1.2</p>
+  <div class="badges">
+    <span class="badge">v1.0</span><span class="badge">PHP 8.4</span>
+    <span class="badge">MySQL 8.0</span><span class="badge">FreeRADIUS 3.0</span>
+    <span class="badge">MongoDB 7.0</span><span class="badge">Node.js 20</span>
+    <span class="badge">GenieACS 1.2.13</span><span class="badge">Apache + nginx</span>
+  </div>
+</div></header>
+<div class="wrap"><div class="layout">
+  <nav><strong>Contents</strong><ol><li><a href="#table-of-contents">Table of contents</a></li>
+<li><a href="#1-what-is-in-this-package">1. What is in this package</a></li>
+<li><a href="#2-requirements">2. Requirements</a></li>
+<li><a href="#3-one-line-installation">3. One-line installation</a></li>
+<li><a href="#4-configuration-reference">4. Configuration reference</a></li>
+<li><a href="#5-what-the-installer-does">5. What the installer does</a></li>
+<li><a href="#6-installed-components-versions-and-ports">6. Installed components, versions and ports</a></li>
+<li><a href="#7-first-login-and-post-install-checklist">7. First login and post-install checklist</a></li>
+<li><a href="#8-freeradius-mikrotik-setup">8. FreeRADIUS / MikroTik setup</a></li>
+<li><a href="#9-genieacs-tr-069-setup">9. GenieACS / TR-069 setup</a></li>
+<li><a href="#10-https-ssl">10. HTTPS / SSL</a></li>
+<li><a href="#11-services-logs-and-cron-jobs">11. Services, logs and cron jobs</a></li>
+<li><a href="#12-backup-restore-and-updates">12. Backup, restore and updates</a></li>
+<li><a href="#13-migrating-data-from-an-existing-server">13. Migrating data from an existing server</a></li>
+<li><a href="#14-troubleshooting">14. Troubleshooting</a></li>
+<li><a href="#15-uninstall">15. Uninstall</a></li>
+<li><a href="#16-security-checklist">16. Security checklist</a></li>
+<li><a href="#17-appendix-package-layout-amp-api-endpoints">17. Appendix: package layout &amp;amp; API endpoints</a></li></ol></nav>
+  <article>
+<h1 id="isp-system-installation-manual">ISP System — Installation Manual</h1>
+<p><strong>Version 1.0 · Full-stack, one-line installer</strong> Target platform: <strong>Ubuntu 22.04 LTS (x86_64)</strong></p>
+<hr>
+<h2 id="table-of-contents">Table of contents</h2>
+<p>1. <a href="#1-what-is-in-this-package">What is in this package</a> 2. <a href="#2-requirements">Requirements</a> 3. <a href="#3-one-line-installation">One-line installation</a> 4. <a href="#4-configuration-reference">Configuration reference</a> 5. <a href="#5-what-the-installer-does">What the installer does</a> 6. <a href="#6-installed-components-versions-and-ports">Installed components, versions and ports</a> 7. <a href="#7-first-login-and-post-install-checklist">First login and post-install checklist</a> 8. <a href="#8-freeradius--mikrotik-setup">FreeRADIUS / MikroTik setup</a> 9. <a href="#9-genieacs--tr-069-setup">GenieACS / TR-069 setup</a> 10. <a href="#10-https--ssl">HTTPS / SSL</a> 11. <a href="#11-services-logs-and-cron-jobs">Services, logs and cron jobs</a> 12. <a href="#12-backup-restore-and-updates">Backup, restore and updates</a> 13. <a href="#13-migrating-data-from-an-existing-server">Migrating data from an existing server</a> 14. <a href="#14-troubleshooting">Troubleshooting</a> 15. <a href="#15-uninstall">Uninstall</a> 16. <a href="#16-security-checklist">Security checklist</a> 17. <a href="#17-appendix-package-layout--api-endpoints">Appendix: package layout &amp; API endpoints</a></p>
+<hr>
+<h2 id="1-what-is-in-this-package">1. What is in this package</h2>
+<p>A complete, portable distribution of the ISP Management System. It contains the whole PHP application, a clean empty database schema, all system configuration files and a bundled GenieACS runtime — so the only thing the new server needs is Internet access for <code>apt</code>; <strong>no npm/composer downloads and no production data or secrets are included</strong>.</p>
+<table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>install.sh</code></td><td>The one-line installer (installs everything)</td></tr>
+<tr><td><code>install.conf</code></td><td>All editable settings</td></tr>
+<tr><td><code>app/</code></td><td>Full PHP application (3,780+ files, including <code>vendor/</code>)</td></tr>
+<tr><td><code>db/schema.sql</code></td><td>56 <code>CREATE TABLE</code> statements — <strong>no customer data</strong></td></tr>
+<tr><td><code>db/seed.sql</code></td><td>Clean master data: 1 superadmin, roles, plans, ticket subjects, default settings</td></tr>
+<tr><td><code>genieacs/genieacs-lib.tar.gz</code></td><td>GenieACS 1.2.13 runtime (pure JavaScript, offline install)</td></tr>
+<tr><td><code>etc/apache/</code></td><td>Apache vhost + optional HTTPS vhost templates</td></tr>
+<tr><td><code>etc/nginx/</code></td><td>GenieACS NBI/UI reverse proxy with HTTP basic auth</td></tr>
+<tr><td><code>etc/freeradius/</code></td><td><code>sql</code>, <code>clients.conf</code>, <code>default</code> site and the custom <code>queries.conf</code> (ISP-EXPIRED-POOL)</td></tr>
+<tr><td><code>etc/cron/</code></td><td>The 7 application cron jobs</td></tr>
+<tr><td><code>etc/systemd/</code></td><td>4 GenieACS service units</td></tr>
+<tr><td><code>etc/sudoers.d/</code></td><td>Scoped <code>www-data</code> sudo rules (restart RADIUS, run SSL scripts)</td></tr>
+<tr><td><code>etc/templates/</code></td><td><code>db_credentials.php</code>, <code>genieacs.php</code>, <code>genieacs.env</code> templates</td></tr>
+<tr><td><code>tools/</code></td><td><code>healthcheck.sh</code>, <code>backup.sh</code>, <code>uninstall.sh</code>, <code>reset_admin.php</code></td></tr>
+<tr><td><code>docs/</code></td><td>This manual (Markdown + printable HTML)</td></tr>
+</tbody></table>
+<p><strong>What is deliberately NOT included:</strong> customer records, RADIUS accounting, invoices, activity/audit logs, SMTP/SMS/gateway credentials, SSL private keys, portal domain settings, any <code>license.key</code>, or <strong>any license-key generator</strong>. This installer does <strong>not</strong> create a license. The vendor issues keys manually after installation — see <a href="#7-first-login-and-post-install-checklist">§7 First login</a>.</p>
+<hr>
+<h2 id="2-requirements">2. Requirements</h2>
+<table><thead><tr><th>Item</th><th>Minimum</th><th>Recommended</th></tr></thead><tbody>
+<tr><td>OS</td><td>Ubuntu <strong>22.04 LTS</strong> (jammy), x86_64</td><td>same, fully updated</td></tr>
+<tr><td>CPU / RAM</td><td>2 vCPU / 4 GB</td><td>4 vCPU / 8 GB</td></tr>
+<tr><td>Disk</td><td>20 GB free</td><td>40 GB+ SSD</td></tr>
+<tr><td>Access</td><td><code>root</code> or <code>sudo</code></td><td>fresh, clean server</td></tr>
+<tr><td>Network</td><td>outbound HTTPS (apt repos, PPA, NodeSource, MongoDB)</td><td>static public IP</td></tr>
+<tr><td>DNS</td><td>optional</td><td>domain name pointing at the server for HTTPS</td></tr>
+</tbody></table>
+<p><strong>Ports used</strong></p>
+<table><thead><tr><th>Port</th><th>Proto</th><th>Service</th><th>Exposure</th></tr></thead><tbody>
+<tr><td>80 / 443</td><td>TCP</td><td>Apache (admin + customer + cashdesk portals)</td><td>Public</td></tr>
+<tr><td>1812 / 1813</td><td>UDP</td><td>FreeRADIUS auth / accounting</td><td>NAS devices only</td></tr>
+<tr><td>3799</td><td>UDP</td><td>RADIUS CoA / disconnect (session kick)</td><td>NAS devices only</td></tr>
+<tr><td>7547</td><td>TCP</td><td>GenieACS CWMP (TR-069 CPE)</td><td>CPE devices</td></tr>
+<tr><td>7567</td><td>TCP</td><td>GenieACS file server (firmware)</td><td>CPE devices</td></tr>
+<tr><td>7557</td><td>TCP</td><td>GenieACS NBI (nginx + basic auth)</td><td>Internal / app only</td></tr>
+<tr><td>3000</td><td>TCP</td><td>GenieACS UI (nginx + basic auth)</td><td>Admin only</td></tr>
+<tr><td>3306</td><td>TCP</td><td>MySQL</td><td>localhost only</td></tr>
+<tr><td>27017</td><td>TCP</td><td>MongoDB</td><td>localhost only</td></tr>
+<tr><td>8728</td><td>TCP</td><td>MikroTik API (outbound from app)</td><td>NAS devices</td></tr>
+</tbody></table>
+<blockquote>If a firewall (ufw / cloud security group) is active, open only the ports</blockquote>
+<blockquote>you need. 3306, 27017, 7557 and 3000 should <strong>never</strong> be public.</blockquote>
+<hr>
+<h2 id="3-one-line-installation">3. One-line installation</h2>
+<p>Copy the ZIP to the new server, then run <strong>one command</strong>:</p>
+<pre class="code" data-lang="bash"><code>unzip -o isp-system-installer-v1.0.zip -d /opt &amp;&amp; sudo bash /opt/isp-system-installer/install.sh</code></pre>
+<p>That's it. The script installs and configures PHP 8.4, Apache, MySQL 8.0, FreeRADIUS 3.0, MongoDB 7.0, Node.js 20, GenieACS 1.2.13, nginx, cron jobs, the database, the application and all service units — then runs a health check and prints your credentials.</p>
+<blockquote><strong>No license key is created.</strong> The installer writes only the server-side</blockquote>
+<blockquote><code>LICENSE_SECRET_KEY</code>. The application stays in <strong>license-pending</strong> mode until</blockquote>
+<blockquote>the vendor issues a key and it is pasted into **Settings → System Info →</blockquote>
+<blockquote>License Key**. Login and System Info remain reachable while a key is missing.</blockquote>
+<p>Prefer to review settings first? Still one line:</p>
+<pre class="code" data-lang="bash"><code>unzip -o isp-system-installer-v1.0.zip -d /opt &amp;&amp; nano /opt/isp-system-installer/install.conf &amp;&amp; sudo bash /opt/isp-system-installer/install.sh</code></pre>
+<p><strong>With options, without editing any file:</strong></p>
+<pre class="code" data-lang="bash"><code>sudo COMPANY=&quot;My ISP Ltd&quot; ADMIN_PASS=&quot;ChangeMe123!&quot; ENABLE_SSL=selfsigned bash /opt/isp-system-installer/install.sh</code></pre>
+<p>Other useful invocations:</p>
+<pre class="code" data-lang="bash"><code>sudo bash install.sh --help        # show all options
+sudo bash install.sh --check       # health check only
+sudo bash install.sh --update      # redeploy files, NEVER touch the database
+sudo bash install.sh --reset-db    # rebuild schema+seed (backs up the DB first)</code></pre>
+<p>The install takes roughly <strong>10–25 minutes</strong> depending on network speed. Full log: <code>/var/log/isp-system-install.log</code>.</p>
+<hr>
+<h2 id="4-configuration-reference">4. Configuration reference</h2>
+<p>Edit <code>install.conf</code> before running, or export the same variable names. Anything left blank for a password is generated with <code>openssl rand</code> and saved to <code>/root/isp-system-credentials.txt</code> (mode <code>0600</code>).</p>
+<table><thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>COMPANY</code></td><td><code>ISP Management System</code></td><td>Company name in UI, invoices, templates</td></tr>
+<tr><td><code>CURRENCY</code></td><td><code>NPR</code></td><td>Currency code</td></tr>
+<tr><td><code>TIMEZONE</code></td><td><code>Asia/Kathmandu</code></td><td>PHP + system timezone</td></tr>
+<tr><td><code>DOMAIN</code></td><td><code>auto</code></td><td>Public FQDN/IP; <code>auto</code> detects the default-route IP</td></tr>
+<tr><td><code>ADMIN_DOMAIN</code></td><td>*(empty)*</td><td>Optional dedicated admin domain (app served at <code>/</code>)</td></tr>
+<tr><td><code>ENABLE_SSL</code></td><td><code>no</code></td><td><code>no</code> \</td><td><code>selfsigned</code> \</td><td><code>certbot</code></td></tr>
+<tr><td><code>SSL_EMAIL</code></td><td><code>admin@example.com</code></td><td>Let's Encrypt contact (only for <code>certbot</code>)</td></tr>
+<tr><td><code>DB_HOST</code> / <code>DB_NAME</code> / <code>DB_USER</code></td><td><code>localhost</code> / <code>radius</code> / <code>radius</code></td><td>MySQL connection</td></tr>
+<tr><td><code>DB_PASS</code></td><td>*(generated)*</td><td>MySQL password (used by PHP <strong>and</strong> FreeRADIUS)</td></tr>
+<tr><td><code>DB_ROOT_PASS</code></td><td>*(empty)*</td><td>MySQL <strong>root</strong> password. Leave blank on a normal Ubuntu install — the installer falls back to <code>auth_socket</code>, then <code>/etc/mysql/debian.cnf</code>. Set it only if root uses password auth and neither fallback works.</td></tr>
+<tr><td><code>ADMIN_USER</code> / <code>ADMIN_PASS</code></td><td><code>admin</code> / *(generated)*</td><td>Initial superadmin</td></tr>
+<tr><td><code>RADIUS_SECRET</code></td><td>*(generated)*</td><td>Shared secret for <code>clients.conf</code> + local NAS row</td></tr>
+<tr><td><code>GENIEACS_USER</code> / <code>GENIEACS_PASS</code></td><td><code>ispapi</code> / *(generated)*</td><td>Basic-auth for NBI + UI</td></tr>
+<tr><td><code>LICENSE_SECRET</code></td><td>*(generated)*</td><td><code>LICENSE_SECRET_KEY</code> written to <code>db_credentials.php</code>. Send it (securely) to the vendor so they can issue a key for this server. Set the same value on every server to allow centrally pre-generated keys. <strong>No key is generated by the installer.</strong></td></tr>
+<tr><td><code>WEB_ROOT</code> / <code>APP_DIR</code></td><td><code>/var/www/html</code> / <code>/var/www/html/isp-system</code></td><td>Install paths</td></tr>
+<tr><td><code>CRED_FILE</code></td><td><code>/var/www/db_credentials.php</code></td><td>Credentials <strong>outside</strong> the web root</td></tr>
+<tr><td><code>GENIEACS_DIR</code></td><td><code>/opt/genieacs</code></td><td>GenieACS runtime</td></tr>
+<tr><td><code>MODE</code></td><td><code>auto</code></td><td><code>auto</code> \</td><td><code>fresh</code> \</td><td><code>update</code></td></tr>
+<tr><td><code>SKIP_*</code></td><td><code>no</code></td><td>Skip one subsystem (<code>MYSQL</code>, <code>PHP</code>, <code>APACHE</code>, <code>FREERADIUS</code>, <code>GENIEACS</code>, <code>MONGODB</code>, <code>NGINX</code>, <code>APP</code>) for split-server setups</td></tr>
+</tbody></table>
+<blockquote>The application hard-codes <code>/var/www/html/isp-system</code> in a few CLI/SSL helper</blockquote>
+<blockquote>scripts. Keep <code>APP_DIR</code> at its default unless you are prepared to update those.</blockquote>
+<hr>
+<h2 id="5-what-the-installer-does">5. What the installer does</h2>
+<p>1. <strong>Preflight</strong> — root check, OS/CPU/RAM/disk check, Internet check. 2. <strong>Repositories</strong> — ondrej/php PPA (PHP 8.4), NodeSource (Node 20), MongoDB 7.0. 3. <strong>MySQL 8.0</strong> — installs, enables, creates the <code>radius</code> database + user    (<code>localhost</code> and <code>127.0.0.1</code> grants). 4. <strong>PHP 8.4</strong> — installs all 15 extensions used by the app + <code>libapache2-mod-php8.4</code>;    tunes <code>php.ini</code> (50 MB uploads, 512 MB memory, timezone). 5. <strong>Apache 2.4</strong> — enables <code>rewrite</code>, <code>headers</code>, <code>ssl</code>, <code>php8.4</code>; writes a generic    vhost, security headers, protected <code>logs/</code>, <code>backups/</code>, <code>license/</code>, <code>storage/</code>    directories; optionally enables HTTPS. 6. <strong>FreeRADIUS 3.0</strong> — installs <code>freeradius-mysql</code>, writes the SQL module config,    <code>clients.conf</code>, the <code>default</code> site and the custom <code>queries.conf</code> containing the    <strong>ISP-EXPIRED-POOL</strong> rule; enables the <code>sql</code> module and <code>read_clients = yes</code>. 7. <strong>MongoDB 7.0</strong> — installs and enables <code>mongod</code>, bound to <code>127.0.0.1</code>. 8. <strong>Node.js 20 + GenieACS 1.2.13</strong> — creates the <code>genieacs</code> system user, unpacks    the <strong>bundled</strong> runtime, writes <code>genieacs.env</code> (random JWT secret), installs    the 4 systemd units. 9. <strong>nginx</strong> — installs, disables the default <code>:80</code> site (Apache owns it), enables    the authenticated proxy on <code>7557</code> (NBI) and <code>3000</code> (UI), creates <code>.htpasswd</code>. 10. <strong>Application</strong> — copies 3,780+ files, fixes ownership/permissions, creates     writable <code>logs/</code>, <code>backups/</code>, <code>storage/ssl/</code>. 11. <strong>Credentials (no license)</strong> — writes <code>/var/www/db_credentials.php</code>     (root:www-data 0640) with the per-server <code>LICENSE_SECRET_KEY</code> and writes     <code>config/genieacs.php</code>. <strong>It does not create <code>license/license.key</code></strong> and the     package ships no generator. The app is left in license-pending mode. 12. <strong>Database</strong> — imports <code>schema.sql</code> (56 tables) and <code>seed.sql</code>     (superadmin with a bcrypt hash, 5 system settings, default roles, customer     types, 18 sample plans, ticket subjects, 1 branch, 1 localhost NAS,     sanitised <code>system_config</code>). 13. <strong>Automation</strong> — installs <code>/etc/cron.d/isp-system</code> (7 jobs), scoped sudoers     rules, enables <code>cron</code>. 14. <strong>Start-up</strong> — restarts and enables all 10 services, re-validates FreeRADIUS. 15. <strong>Credentials file</strong> — writes <code>/root/isp-system-credentials.txt</code> (0600). 16. <strong>Health check</strong> — services, ports, DB, HTTP endpoints, RADIUS reply. A     missing/inactive license is reported as a <strong>warning</strong>, not a failure.</p>
+<p><strong>Idempotent / safe re-run:</strong> if the database already contains an <code>admins</code> table, the installer <strong>preserves it</strong> automatically and only redeploys code + configs. Use <code>--reset-db</code> (with an automatic timestamped <code>mysqldump</code> backup) if you really want to start over.</p>
+<hr>
+<h2 id="6-installed-components-versions-and-ports">6. Installed components, versions and ports</h2>
+<table><thead><tr><th>Component</th><th>Version</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Ubuntu</td><td>22.04 LTS (jammy)</td><td>Target OS</td></tr>
+<tr><td>Apache</td><td>2.4.52</td><td>mod_php (not FPM)</td></tr>
+<tr><td>PHP</td><td><strong>8.4.x</strong></td><td>bcmath, curl, gd, intl, mbstring, mysqli, mysql, snmp, xml, zip, opcache</td></tr>
+<tr><td>MySQL</td><td>8.0.x</td><td>utf8mb4, <code>radius</code> database</td></tr>
+<tr><td>FreeRADIUS</td><td>3.0.26</td><td><code>rlm_sql_mysql</code>, SQL-backed auth + accounting</td></tr>
+<tr><td>MongoDB</td><td>7.0.x</td><td>GenieACS datastore</td></tr>
+<tr><td>Node.js</td><td>20.x</td><td>GenieACS runtime</td></tr>
+<tr><td>GenieACS</td><td>1.2.13</td><td>CWMP 7547, FS 7567, NBI 17557→7557, UI 13000→3000</td></tr>
+<tr><td>nginx</td><td>1.18</td><td>Basic-auth reverse proxy for NBI + UI</td></tr>
+</tbody></table>
+<p>Application PHP dependencies (<code>phpoffice/phpspreadsheet</code>, <code>twilio/sdk</code>) are <strong>pre-bundled</strong> in <code>app/vendor/</code> — Composer is not needed at install time.</p>
+<hr>
+<h2 id="7-first-login-and-post-install-checklist">7. First login and post-install checklist</h2>
+<p>At the end, the installer prints a summary. All values are also in:</p>
+<pre class="code" data-lang=""><code>/root/isp-system-credentials.txt</code></pre>
+<p>Open <code>http://&lt;SERVER_IP&gt;/isp-system/</code> and log in with <code>ADMIN_USER</code> / <code>ADMIN_PASS</code>. While no license key is installed, only the login page and <strong>System Info</strong> remain reachable — that is intentional, so you can activate without shell access.</p>
+<h3 id="activating-the-license-required-vendor-issued">Activating the license (required, vendor-issued)</h3>
+<p>The installer <strong>never generates a license key</strong>. To activate:</p>
+<p><strong>Step 1 — read the per-server secret on the new server:</strong></p>
+<pre class="code" data-lang="bash"><code>sudo grep &#x27;^LICENSE_SECRET=&#x27; /root/isp-system-credentials.txt</code></pre>
+<p>It is identical to <code>LICENSE_SECRET_KEY</code> in <code>/var/www/db_credentials.php</code>.</p>
+<p><strong>Step 2 — send that value securely to the vendor.</strong> They issue a key for this server's secret and the agreed expiry date, then send it back to you.</p>
+<p><strong>Step 3 — activate in the app.</strong> Log in, open <strong>Settings → System Info → License Key → Update</strong>, paste the full key and choose <strong>Activate License</strong>. The page validates the key with the same decoder the boot-time gate uses and rolls back automatically if anything fails.</p>
+<p><strong>Step 4 — reload.</strong> All pages are now unlocked. <code>tools/healthcheck.sh</code> will show the license checks as <code>PASS</code> instead of <code>WARN</code>.</p>
+<p>A key only decrypts on the server whose <code>LICENSE_SECRET_KEY</code> matches the secret used to issue it. If you manage several servers and prefer to pre-generate keys centrally, set the <strong>same</strong> <code>LICENSE_SECRET</code> in <code>install.conf</code> on every server before installing. Never ship the generator or the master secret with the ZIP.</p>
+<p>Immediately afterwards:</p>
+<ul>
+<li><span class="box"></span><strong>Activate the license</strong> using the steps above (do this first — most pages</li>
+</ul>
+<p>      stay blocked until then).</p>
+<ul>
+<li><span class="box"></span><strong>Change the superadmin password</strong> (Profile / Admin → Edit).</li>
+<li><span class="box"></span><strong>Settings → Company</strong>: set your company name, logo, address, support contacts.</li>
+<li><span class="box"></span><strong>Settings → Plans</strong>: edit or replace the 18 sample packages (name, speed,</li>
+</ul>
+<p>      validity, <code>price_1m/3m/6m/12m</code>).</p>
+<ul>
+<li><span class="box"></span><strong>Settings → Payment API Keys</strong>: enter your eSewa / Khalti merchant</li>
+</ul>
+<p>      credentials. Until a gateway is enabled, the renewal API correctly returns       <code>bad_gateway</code>.</p>
+<ul>
+<li><span class="box"></span><strong>Settings → Notifications</strong>: SMTP / SMS / HTTP provider. Shipped with all</li>
+</ul>
+<p>      notifications <strong>off</strong> so a new server cannot send stray messages.</p>
+<ul>
+<li><span class="box"></span><strong>Settings → Portal &amp; Domains</strong>: set your domains and access mode. Left</li>
+</ul>
+<p>      empty on install, so nothing is locked down by accident.</p>
+<ul>
+<li><span class="box"></span><strong>Admin → NAS</strong>: add each MikroTik / NAS with the RADIUS secret (see §8).</li>
+<li><span class="box"></span><strong>Admin → Users / Roles</strong>: create operators with least-privilege roles.</li>
+<li><span class="box"></span>Configure <strong>TR-069 / GenieACS</strong> (see §9) and point CPE at the CWMP URL.</li>
+<li><span class="box"></span>Enable <strong>HTTPS</strong> (see §10) and restrict the firewall.</li>
+<li><span class="box"></span>Schedule <code>tools/backup.sh</code> and test a restore.</li>
+</ul>
+<hr>
+<h2 id="8-freeradius-mikrotik-setup">8. FreeRADIUS / MikroTik setup</h2>
+<p>The installer creates a <code>localhost</code> client for testing. Add each real NAS from the UI (<strong>Admin → NAS</strong>) or directly into the <code>nas</code> table — FreeRADIUS loads clients from that table because <code>read_clients = yes</code>.</p>
+<p><strong>On the MikroTik:</strong></p>
+<pre class="code" data-lang=""><code>/radius
+add address=&lt;SERVER_IP&gt; secret=&lt;RADIUS_SECRET&gt; service=ppp,login \
+    authentication-port=1812 accounting-port=1813 timeout=3s
+
+/ppp aaa
+set use-radius=yes accounting=yes
+
+# Allow incoming CoA / disconnect (session kick)
+/radius incoming
+set accept=yes port=3799</code></pre>
+<p><strong>Verify from the server:</strong></p>
+<pre class="code" data-lang="bash"><code>echo &quot;User-Name = testuser, User-Password = testpass&quot; | \
+  radclient -x 127.0.0.1:1812 auth &quot;$RADIUS_SECRET&quot;</code></pre>
+<p>An <code>Access-Reject</code> is a <strong>healthy</strong> result for a non-existent user — it proves FreeRADIUS parsed the request and reached MySQL. <code>radclient</code> timing out means a firewall or service problem.</p>
+<p><strong>Custom behaviour shipped in <code>queries.conf</code>:</strong> the <code>authorize_reply_query</code> returns <code>Framed-Pool := EXPIRED</code> for customers whose <code>expiry &lt;= CURDATE()</code>, so expired users are put into a walled-garden pool instead of being rejected. Create an IP pool named <code>EXPIRED</code> on the NAS for this to work.</p>
+<p><strong>Config test / restart:</strong></p>
+<pre class="code" data-lang="bash"><code>freeradius -C              # validate configuration
+systemctl restart freeradius
+journalctl -u freeradius -f</code></pre>
+<hr>
+<h2 id="9-genieacs-tr-069-setup">9. GenieACS / TR-069 setup</h2>
+<table><thead><tr><th>Endpoint</th><th>URL</th><th>Auth</th></tr></thead><tbody>
+<tr><td>CWMP (CPE connects here)</td><td><code>http://&lt;SERVER_IP&gt;:7547/</code></td><td>none (device serial/basic)</td></tr>
+<tr><td>File server (firmware)</td><td><code>http://&lt;SERVER_IP&gt;:7567/</code></td><td>none</td></tr>
+<tr><td>NBI (API used by the PHP app)</td><td><code>http://&lt;SERVER_IP&gt;:7557/</code></td><td>HTTP basic <code>GENIEACS_USER</code> / <code>GENIEACS_PASS</code></td></tr>
+<tr><td>Operator UI</td><td><code>http://&lt;SERVER_IP&gt;:3000/</code></td><td>HTTP basic, then GenieACS login</td></tr>
+</tbody></table>
+<p>The PHP app is pre-wired to the NBI at <code>http://127.0.0.1:7557</code> in <code>app/config/genieacs.php</code>. The four services run as the <code>genieacs</code> user and are managed by systemd:</p>
+<pre class="code" data-lang="bash"><code>systemctl status genieacs-cwmp genieacs-nbi genieacs-fs genieacs-ui
+journalctl -u genieacs-cwmp -f</code></pre>
+<p>On each ONT/router, set the ACS URL to <code>http://&lt;SERVER_IP&gt;:7547/</code>. Devices will appear in the GenieACS UI. First-time UI access may ask you to create a GenieACS UI account — that account is separate from the ISP System admin login.</p>
+<p>Extension scripts (provisioning hooks) go in <code>/opt/genieacs/ext/</code> (owned by <code>genieacs</code>). The <code>GENIEACS_UI_JWT_SECRET</code> in <code>/opt/genieacs/genieacs.env</code> is random per install.</p>
+<hr>
+<h2 id="10-https-ssl">10. HTTPS / SSL</h2>
+<p>Three options:</p>
+<p><strong>A. During install</strong> — set in <code>install.conf</code>:</p>
+<pre class="code" data-lang="ini"><code>ENABLE_SSL=&quot;selfsigned&quot;     # immediate HTTPS with a local certificate
+# or
+ENABLE_SSL=&quot;certbot&quot;        # free Let&#x27;s Encrypt certificate
+DOMAIN=&quot;portal.myisp.com&quot;   # MUST already resolve to this server
+SSL_EMAIL=&quot;admin@myisp.com&quot;</code></pre>
+<p><strong>B. From the app UI</strong> — <strong>Settings → Portal &amp; Domains</strong> has built-in SSL automation. The installer has already installed the required sudoers rules for <code>deploy/le_install.sh</code> and <code>deploy/ssl_apply.sh</code>.</p>
+<p><strong>C. Manually with certbot:</strong></p>
+<pre class="code" data-lang="bash"><code>sudo certbot certonly --webroot -w /var/www/html -d portal.myisp.com
+# then point /etc/apache2/sites-available/isp-system-ssl.conf at:
+#   /etc/letsencrypt/live/portal.myisp.com/fullchain.pem
+#   /etc/letsencrypt/live/portal.myisp.com/privkey.pem
+sudo a2ensite isp-system-ssl &amp;&amp; sudo systemctl reload apache2</code></pre>
+<p>Renewals are automatic (<code>/etc/cron.d/certbot</code>); the vhost always serves <code>/.well-known/acme-challenge</code> from <code>/var/www/html</code>.</p>
+<hr>
+<h2 id="11-services-logs-and-cron-jobs">11. Services, logs and cron jobs</h2>
+<pre class="code" data-lang="bash"><code># Status of everything
+sudo bash /opt/isp-system-installer/tools/healthcheck.sh
+
+# Individual services
+systemctl status apache2 mysql freeradius mongod nginx \
+                  genieacs-cwmp genieacs-nbi genieacs-fs genieacs-ui</code></pre>
+<p><strong>Logs</strong></p>
+<table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody>
+<tr><td>Installer</td><td><code>/var/log/isp-system-install.log</code></td></tr>
+<tr><td>PHP errors</td><td><code>/var/www/html/isp-system/logs/php_errors.log</code></td></tr>
+<tr><td>Apache</td><td><code>/var/log/apache2/isp-system_*_error.log</code></td></tr>
+<tr><td>Cron jobs</td><td><code>/var/www/html/isp-system/logs/cron_*.log</code></td></tr>
+<tr><td>FreeRADIUS</td><td><code>/var/log/freeradius/radius.log</code>, <code>journalctl -u freeradius</code></td></tr>
+<tr><td>GenieACS</td><td><code>journalctl -u genieacs-cwmp</code> (and <code>-nbi</code>, <code>-fs</code>, <code>-ui</code>)</td></tr>
+<tr><td>nginx</td><td><code>/var/log/nginx/error.log</code></td></tr>
+<tr><td>MongoDB</td><td><code>/var/log/mongodb/mongod.log</code></td></tr>
+</tbody></table>
+<p><strong>Cron jobs</strong> (<code>/etc/cron.d/isp-system</code>, all run as <code>www-data</code>)</p>
+<table><thead><tr><th>Schedule</th><th>Job</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>every minute</td><td><code>cron_clear_stale_sessions.php</code></td><td>let users reconnect after NAS reboot</td></tr>
+<tr><td>every minute</td><td><code>cron_mac_lock.php</code></td><td>bind live sessions to the connected MAC</td></tr>
+<tr><td>every 2 min</td><td><code>cron_static_online.php</code></td><td>static-IP online detection</td></tr>
+<tr><td>every 5 min</td><td><code>cron_fup.php</code></td><td>Fair Usage Policy engine</td></tr>
+<tr><td>every 10 min</td><td><code>cron_block_expired.php</code></td><td>reject expired customers</td></tr>
+<tr><td>03:00 daily</td><td><code>cron_backup.php</code></td><td>automatic DB backup (14-day retention)</td></tr>
+<tr><td>09:15 daily</td><td><code>cron_notify_expiry.php</code></td><td>expiry / expired notifications</td></tr>
+</tbody></table>
+<hr>
+<h2 id="12-backup-restore-and-updates">12. Backup, restore and updates</h2>
+<pre class="code" data-lang="bash"><code># Full backup: DB + app + all configs
+sudo bash /opt/isp-system-installer/tools/backup.sh
+# -&gt; /var/backups/isp-system/YYYY-MM-DD_HHMMSS/</code></pre>
+<p>Suggested daily cron:</p>
+<pre class="code" data-lang=""><code>0 2 * * * root /opt/isp-system-installer/tools/backup.sh &gt;/dev/null 2&gt;&amp;1</code></pre>
+<p><strong>Restore the database:</strong></p>
+<pre class="code" data-lang="bash"><code>gunzip -c /var/backups/isp-system/&lt;stamp&gt;/database.sql.gz | \
+  mysql -u radius -p radius</code></pre>
+<p><strong>Restore the application:</strong></p>
+<pre class="code" data-lang="bash"><code>tar -xzf /var/backups/isp-system/&lt;stamp&gt;/app.tar.gz -C /var/www/html/isp-system
+chown -R www-data:www-data /var/www/html/isp-system</code></pre>
+<p><strong>Re-run the installer safely</strong> (code/config refresh, database preserved):</p>
+<pre class="code" data-lang="bash"><code>sudo bash /opt/isp-system-installer/install.sh --update</code></pre>
+<p><strong>Reinitialise a database</strong> (makes a backup first):</p>
+<pre class="code" data-lang="bash"><code>sudo bash /opt/isp-system-installer/install.sh --reset-db</code></pre>
+<p><strong>Reset a lost admin password:</strong></p>
+<pre class="code" data-lang="bash"><code>php /opt/isp-system-installer/tools/reset_admin.php</code></pre>
+<p><strong>Lost or expired license:</strong> no generator ships with this package. Read the server's <code>LICENSE_SECRET</code> from <code>/root/isp-system-credentials.txt</code>, request a new key from the vendor, and paste it into <strong>Settings → System Info → License Key</strong>. Copying a <code>license.key</code> from another server will not work.</p>
+<hr>
+<h2 id="13-migrating-data-from-an-existing-server">13. Migrating data from an existing server</h2>
+<p>The shipped ZIP is a <strong>clean install</strong> — it contains no customer records. To move an existing installation:</p>
+<p>1. On the <strong>old</strong> server, take a full data dump:    ``<code>bash    mysqldump -u radius -p --single-transaction --routines --triggers radius \      &gt; /tmp/isp-data.sql    </code>`<code> 2. On the <strong>new</strong> server, install with this ZIP. 3. Import the data dump <strong>into the same 56-table schema</strong>. Because the schema is    identical, you can either import the whole dump (it contains </code>DROP TABLE<code> +    </code>CREATE TABLE<code> + </code>INSERT<code>) or only the data:    </code>`<code>bash    mysql -u radius -p radius &lt; /tmp/isp-data.sql    </code>`<code> 4. Copy user-uploaded assets (</code>assets/<code>, </code>storage/<code>, </code>backups/<code>) with </code>scp<code>. 5. Request a <strong>new vendor-issued license</strong> for the new server's </code>LICENSE_SECRET<code>    (from </code>/root/isp-system-credentials.txt<code>) and activate it in System Info.    The old key is bound to the old server's secret and will not decrypt. If you    set the same </code>LICENSE_SECRET<code> in </code>install.conf<code> on both servers, the old key    can be reused. 6. Re-enter SMTP / SMS / payment-gateway credentials in <strong>Settings</strong> — they are    encrypted with the old server's secret and were deliberately not exported. 7. Update </code>nas` rows, portal domains and GenieACS NBI settings for the new IP.</p>
+<hr>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>No internet access</code> during preflight</td><td>apt repos blocked by firewall/proxy</td><td>allow outbound HTTPS; check <code>curl https://archive.ubuntu.com</code></td></tr>
+<tr><td><code>add-apt-repository</code> fails</td><td><code>software-properties-common</code> / PPA unreachable</td><td><code>apt update; apt install -y software-properties-common</code>, retry <code>--update</code></td></tr>
+<tr><td><code>ERROR 1045 (28000): Access denied for user 'root'@'localhost'</code></td><td>MySQL root is password-protected on this host</td><td>set <code>DB_ROOT_PASS</code> in <code>install.conf</code>, or run <code>sudo mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH auth_socket;"</code></td></tr>
+<tr><td><code>ERROR 1064</code> while importing <code>seed.sql</code></td><td>a company name containing an apostrophe</td><td>this build already SQL-escapes template values with <code>addslashes()</code>; make sure you are using v1.0 or newer</td></tr>
+<tr><td>Apache <code>configtest</code> fails</td><td>another vhost owns <code>:80</code></td><td><code>a2dissite 000-default; systemctl reload apache2</code></td></tr>
+<tr><td>nginx fails to start with "address already in use"</td><td>default nginx site listening on <code>:80</code></td><td><code>rm /etc/nginx/sites-enabled/default; systemctl restart nginx</code></td></tr>
+<tr><td>FreeRADIUS <code>rlm_sql_mysql</code> errors</td><td>wrong DB password or tables missing</td><td>check <code>/etc/freeradius/3.0/mods-available/sql</code>, <code>freeradius -X</code> for detail</td></tr>
+<tr><td><code>License Error</code> / pages blocked before activation</td><td>no key yet — expected for a fresh install</td><td>follow §7: send <code>LICENSE_SECRET</code> to the vendor, then paste the issued key into System Info</td></tr>
+<tr><td><code>Invalid license key</code> on activation</td><td>key issued for a different <code>LICENSE_SECRET_KEY</code>, or truncated when copied</td><td>re-issue the key with this server's secret; copy the entire base64 string</td></tr>
+<tr><td>Login page returns 500</td><td>DB credentials / extensions</td><td><code>tail -50 /var/www/html/isp-system/logs/php_errors.log</code>; <code>php -m</code></td></tr>
+<tr><td>Blank pages / HTTP 500</td><td>a missing PHP extension</td><td>compare <code>php -m</code> with §6; <code>apt install php8.4-&lt;ext&gt;</code></td></tr>
+<tr><td>GenieACS UI 502</td><td>a <code>genieacs-*</code> unit not running</td><td><code>systemctl status genieacs-ui</code>; <code>journalctl -u genieacs-ui -n 50</code></td></tr>
+<tr><td>GenieACS NBI returns 401 from the app</td><td>password mismatch between <code>config/genieacs.php</code> and <code>.htpasswd-genieacs</code></td><td>re-run <code>install.sh --update</code> (re-syncs both)</td></tr>
+<tr><td>CPE devices not appearing</td><td>CWMP port blocked / wrong ACS URL</td><td>open TCP 7547; check <code>journalctl -u genieacs-cwmp -f</code></td></tr>
+<tr><td>Users cannot authenticate</td><td>NAS secret mismatch / UDP blocked</td><td>verify <code>nas.secret</code>; open UDP 1812/1813 from the NAS</td></tr>
+<tr><td>Cron jobs not running</td><td>cron disabled / file permissions</td><td><code>systemctl status cron</code>; <code>/etc/cron.d/isp-system</code> must be root:root 0644</td></tr>
+<tr><td><code>payment_not_verified</code> / <code>bad_gateway</code> on renewal</td><td>no gateway configured</td><td>Settings → Payment API Keys → enable eSewa/Khalti</td></tr>
+<tr><td>Design System changes not applied after save</td><td>old release bug — fixed in this build</td><td><code>includes/header.php</code> now injects <code>dsx_render_css()</code>; just update the app files</td></tr>
+</tbody></table>
+<p><strong>Diagnostic bundle</strong> to send to support:</p>
+<pre class="code" data-lang="bash"><code>sudo bash tools/healthcheck.sh &gt; /tmp/health.txt 2&gt;&amp;1
+tail -100 /var/log/isp-system-install.log &gt;&gt; /tmp/health.txt
+tail -100 /var/www/html/isp-system/logs/php_errors.log &gt;&gt; /tmp/health.txt</code></pre>
+<hr>
+<h2 id="15-uninstall">15. Uninstall</h2>
+<pre class="code" data-lang="bash"><code>sudo bash /opt/isp-system-installer/tools/uninstall.sh              # app + configs
+sudo bash /opt/isp-system-installer/tools/uninstall.sh --purge-db    # + DROP database
+sudo bash /opt/isp-system-installer/tools/uninstall.sh --full        # + remove packages</code></pre>
+<p>A full backup is always created first in <code>/var/backups/isp-system/pre-uninstall/</code>. The command asks you to type <code>YES</code>.</p>
+<hr>
+<h2 id="16-security-checklist">16. Security checklist</h2>
+<ul>
+<li><span class="box"></span>Change the generated superadmin password and store credentials offline.</li>
+<li><span class="box"></span>Keep <code>/root/isp-system-credentials.txt</code> and</li>
+</ul>
+<p>      <code>/var/www/db_credentials.php</code> at <code>0600</code> / <code>0640</code> — never in the web root.</p>
+<ul>
+<li><span class="box"></span>Treat <code>LICENSE_SECRET_KEY</code> as a signing secret: never give the generator</li>
+</ul>
+<p>      or a master secret to a customer, and never include them in the ZIP.</p>
+<ul>
+<li><span class="box"></span>Restrict 3306, 27017, 7557, 3000 to localhost / VPN with <code>ufw</code> or a cloud</li>
+</ul>
+<p>      security group.</p>
+<ul>
+<li><span class="box"></span>Expose RADIUS UDP 1812/1813/3799 <strong>only</strong> to your NAS IP addresses.</li>
+<li><span class="box"></span>Enable HTTPS and redirect HTTP to HTTPS.</li>
+<li><span class="box"></span>Rotate <code>RADIUS_SECRET</code> and <code>GENIEACS_PASS</code> from the defaults if desired</li>
+</ul>
+<p>      (update <code>clients.conf</code>, the <code>nas</code> table, <code>.htpasswd-genieacs</code> and       <code>config/genieacs.php</code> together).</p>
+<ul>
+<li><span class="box"></span>Set up off-server backups (<code>tools/backup.sh</code> + <code>rsync</code>/S3).</li>
+<li><span class="box"></span>Keep Ubuntu packages patched: <code>apt update &amp;&amp; apt upgrade</code>.</li>
+<li><span class="box"></span>Review <code>/etc/sudoers.d/isp-*</code> — the rules are deliberately narrow.</li>
+</ul>
+<hr>
+<h2 id="17-appendix-package-layout-amp-api-endpoints">17. Appendix: package layout &amp; API endpoints</h2>
+<h3 id="machine-to-machine-api-integration-key-required">Machine-to-machine API (Integration Key required)</h3>
+<p>Both endpoints accept the key as <code>Authorization: Bearer &lt;key&gt;</code>, <code>Authorization: Basic &lt;base64&gt;</code>, or <code>?api_key=&lt;key&gt;</code>. Create keys in <strong>Settings → Integration Keys</strong> (supports IP allowlists and per-IP throttling).</p>
+<p><strong>Customer lookup</strong> — <code>GET/POST /isp-system/api/customer_lookup.php?q=&lt;username|user_code&gt;</code></p>
+<pre class="code" data-lang="json"><code>{
+  &quot;found&quot;: true,
+  &quot;customer&quot;: {
+    &quot;username&quot;: &quot;bnp_top_giri1&quot;, &quot;user_code&quot;: 907469,
+    &quot;full_name&quot;: &quot;Top Giri&quot;, &quot;mobile&quot;: &quot;9843043545&quot;,
+    &quot;plan&quot;: { &quot;id&quot;: 9, &quot;name&quot;: &quot;FTTH 60 Mbps&quot;, &quot;validity&quot;: 30 },
+    &quot;expiry&quot;: &quot;2026-10-03&quot;, &quot;remaining_days&quot;: -35,
+    &quot;expired&quot;: true, &quot;status&quot;: &quot;active&quot;, &quot;blocked&quot;: 1
+  },
+  &quot;plans&quot;: [{
+    &quot;id&quot;: 9, &quot;name&quot;: &quot;FTTH 60 Mbps&quot;, &quot;validity&quot;: 30,
+    &quot;price_1m&quot;: 1150, &quot;price_3m&quot;: 3300,
+    &quot;price_6m&quot;: 6400, &quot;price_12m&quot;: 11500
+  }]
+}</code></pre>
+<p><strong>Renewal (2-step)</strong> — <code>POST /isp-system/api/customer_renew.php</code> 1. <code>{"action":"quote","username":"...","months":1,"gateway":"esewa"}</code>    → <code>{ok, ref, username, months, gateway, amount, new_expiry, plan_name}</code> 2. <code>{"action":"complete","ref":"REN-...","&lt;gateway callback fields&gt;"}</code>    → <code>{ok, message, ref, new_expiry, amount, duplicate}</code></p>
+<p>The amount is always recomputed server-side from the plan, the gateway is verified server-to-server (eSewa v2 HMAC, eSewa ePay v1, Khalti token), and completion is idempotent. An unverified callback is rejected with <code>402 payment_not_verified</code>.</p>
+<h3 id="directory-layout-after-install">Directory layout after install</h3>
+<pre class="code" data-lang=""><code>/var/www/db_credentials.php         DB + license secret (outside web root)
+/var/www/html/isp-system/           Application
+├── api/                            Machine-to-machine endpoints
+├── includes/                       Shared PHP libraries
+├── config/genieacs.php             GenieACS NBI connection
+├── license/license.key             Vendor-issued key (NOT created by installer)
+├── logs/ backups/ storage/         Writable runtime directories
+└── vendor/                         Bundled Composer dependencies
+/opt/genieacs/                      GenieACS runtime (lib, bin, ext, env)
+/etc/freeradius/3.0/                RADIUS configuration
+/etc/apache2/sites-available/       isp-system.conf (+ -ssl.conf)
+/etc/nginx/sites-available/genieacs NBI/UI proxy
+/etc/cron.d/isp-system              Cron jobs
+/etc/sudoers.d/isp-*                Scoped sudo rules
+/root/isp-system-credentials.txt    All generated credentials
+/root/.isp-system-installed         Install state marker</code></pre>
+<hr>
+<p>*End of manual · ISP System installer v1.0*</p>
+  </article>
+</div>
+<footer>ISP System installer v1.0 &middot; generated installation manual</footer>
+</div>
+</body></html>

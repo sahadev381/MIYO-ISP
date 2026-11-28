@@ -1,0 +1,23 @@
+[Unit]
+Description=GenieACS NBI
+Documentation=https://genieacs.com/docs/
+After=network-online.target mongod.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=genieacs
+Group=genieacs
+EnvironmentFile=/opt/genieacs/genieacs.env
+ExecStart=/opt/genieacs/bin/genieacs-nbi
+Restart=always
+RestartSec=5
+
+# hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

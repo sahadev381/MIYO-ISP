@@ -1,0 +1,19 @@
+ISP System full-stack installer
+version   : 1.0
+built     : 2026-11-07
+platform  : Ubuntu 22.04 LTS (jammy), x86_64
+
+Bundled components
+  application : ISP System PHP app (3780+ files, vendor/ included)
+  schema      : 56 MySQL tables (structure only, no customer data)
+  genieacs    : 1.2.13 runtime (pure JS, offline install)
+
+Installed by install.sh
+  apache2 2.4.x, PHP 8.4.x + 15 extensions, MySQL 8.0.x,
+  FreeRADIUS 3.0.26, MongoDB 7.0.x, Node.js 20.x,
+  nginx 1.18.x, GenieACS 1.2.13, cron, sudoers rules
+
+Licensing policy
+  No license key and no key generator are shipped. install.sh writes only
+  LICENSE_SECRET_KEY; the vendor issues keys manually and the customer
+  activates them in Settings -> System Info -> License Key.

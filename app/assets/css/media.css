@@ -1,0 +1,38 @@
+/* =========================================================================
+   Responsive shim — superseded by assets/css/ds/shell.css
+   -------------------------------------------------------------------------
+   This file used to do the responsive work, and did it destructively:
+
+     @media (max-width: 768px) {
+       .sidebar, .novsidebar { display: none !important; width: 0 !important; }
+       .icon-bar { display: flex !important; }
+       .maintopbar { left: 70px !important; }
+     }
+
+   Three problems with that:
+     • It deleted the navigation instead of moving it, so on a phone the menu
+       was unreachable — there was no way to open it.
+     • It repositioned a `.icon-bar` element that no template actually renders,
+       so the offset it reserved was 70px of empty space.
+     • Every rule was !important, which made it impossible to override later.
+
+   All of it now lives in ds/shell.css as a grid, where one column variable
+   moves the entire shell. What remains here are two genuinely page-level
+   rules that have no home in the design system yet: the legacy table font
+   squeeze and the action-button stack. Both are scoped to phones only and
+   carry no !important beyond the minimum needed to beat inline widths.
+   ========================================================================= */
+
+@media (max-width: 720px) {
+  /* Legacy list pages hard-code wide action columns. Let the row wrap rather
+     than force a horizontal scrollbar on the whole document. */
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+  }
+
+  .action-buttons .btn {
+    flex: 1 1 auto;
+  }
+}

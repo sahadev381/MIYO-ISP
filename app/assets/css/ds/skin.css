@@ -1,0 +1,912 @@
+/* ============================================================================
+   ISP SYSTEM — DESIGN SYSTEM :: SKIN
+   ----------------------------------------------------------------------------
+   Loaded last. Everything visual that is *decoration* rather than structure:
+   gradient, glass, glow, colour. Layout stays in shell.css, values stay in
+   tokens.css.
+
+   Why a separate file: the previous palette was deliberately quiet (warm paper,
+   hairline borders, 2px rails). That read as dated. This layer keeps the same
+   markup, the same grid, the same component API — and changes only how it feels.
+
+   Rules this file follows:
+     • Every colour comes from a token or a --ds-grad-* variable. No inline
+       oklch()/hex, so the @supports fallback in tokens.css keeps working.
+     • backdrop-filter is applied to chrome only (sidebar, topbar, overlays).
+       Not to every card — cheap Android handsets pay for that in scroll jank.
+     • Glow is reserved for interactive/active elements. Never for layout.
+   ========================================================================= */
+
+/* ============================================================================
+   1. CANVAS — mesh backdrop
+   ========================================================================= */
+/* The mesh is painted on .layout rather than a fixed body::before.
+   Reason: .layout is exactly one viewport tall and never scrolls, so the wash
+   stays put without background-attachment:fixed (which janks on iOS). It also
+   avoids creating a stacking context above the mobile drawer's scrim — an
+   earlier version used body::before + z-index:1 on .layout, which put the
+   backdrop *on top of* the open drawer and made the menu unclickable. */
+.layout {
+  background-color: var(--ds-canvas);
+  background-image: var(--ds-grad-mesh);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.main {
+  background: transparent;
+}
+
+/* ============================================================================
+   2. GLASS PRIMITIVE
+   The signature surface: a soft vertical frost with a gradient hairline that
+   catches light at the top-left and picks up brand tint at the bottom-right.
+   ========================================================================= */
+.ds-card,
+.card,
+.ds-toolbar,
+.table-box,
+.ds-modal__panel {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--ds-surface) 0%, var(--ds-glass) 100%) padding-box,
+    linear-gradient(150deg,
+      var(--ds-glass-line) 0%,
+      var(--ds-line) 42%,
+      var(--ds-line) 62%,
+      var(--ds-brand-soft-line) 100%) border-box;
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.ds-card:hover,
+.card:hover {
+  box-shadow: var(--ds-shadow-md);
+  transform: translateY(-2px);
+}
+
+/* The sheen: a single bright line along the top edge, the detail that makes a
+   flat rectangle read as a pane of glass. */
+.ds-card::after,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--ds-grad-sheen);
+  pointer-events: none;
+}
+
+.ds-card,
+.card {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Flush body inside a card must not clip the sheen */
+.ds-card__body--flush { overflow: hidden; }
+
+/* ============================================================================
+   3. SHELL CHROME — the only place blur is allowed
+   ========================================================================= */
+.novsidebar {
+  background: var(--ds-glass) !important;
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.6);
+  border-right: 1px solid var(--ds-line) !important;
+}
+
+.sidebar {
+  background: transparent !important;
+}
+
+.maintopbar {
+  background: var(--ds-glass);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.6);
+  border-bottom: 1px solid var(--ds-line);
+  box-shadow: 0 1px 0 var(--ds-glass-line) inset;
+}
+
+.page-title-bar {
+  background: var(--ds-glass-2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.sb-logo {
+  background: transparent !important;
+  border-bottom: 1px solid var(--ds-line);
+}
+
+/* Brand mark gets the gradient */
+.sb-logo-fallback i {
+  background-image: var(--ds-grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ============================================================================
+   4. NAVIGATION
+   ========================================================================= */
+.sb-link {
+  border-radius: var(--ds-radius);
+}
+
+.sb-link:hover {
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand-active);
+}
+.sb-link:hover .sb-icon { color: var(--ds-brand); }
+
+/* Active leaf: solid gradient pill with glow. The single loudest element in the
+   chrome, which is correct — it is the answer to "where am I". */
+.sb-link.active {
+  background-image: var(--ds-grad-brand);
+  background-color: transparent;
+  color: var(--ds-brand-ink);
+  font-weight: var(--ds-weight-bold);
+  box-shadow: var(--ds-glow);
+  border-radius: var(--ds-radius);
+}
+.sb-link.active .sb-icon,
+.sb-link.active .sb-chevron { color: var(--ds-brand-ink); }
+
+.sb-item.open > .sb-link {
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand-active);
+}
+.sb-item.open > .sb-link .sb-icon { color: var(--ds-brand); }
+
+.sb-sub-link.active {
+  background: var(--ds-grad-brand-soft);
+  color: var(--ds-brand-active);
+  box-shadow: inset 0 0 0 1px var(--ds-brand-soft-line);
+}
+.sb-sub-link.active::before { background: var(--ds-brand); }
+
+.sb-section-label { color: var(--ds-ink-3); }
+
+/* ============================================================================
+   5. BUTTONS
+   ========================================================================= */
+.ds-btn--primary,
+.btn {
+  background-image: var(--ds-grad-brand);
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ds-brand-ink);
+  box-shadow: var(--ds-glow);
+  font-weight: var(--ds-weight-bold);
+}
+
+.ds-btn--primary:hover,
+.btn:hover {
+  background-image: var(--ds-grad-brand);
+  filter: brightness(1.07);
+  box-shadow: var(--ds-glow), var(--ds-shadow-md);
+  transform: translateY(-1px);
+}
+
+.ds-btn--primary:active,
+.btn:active {
+  filter: brightness(0.95);
+  transform: translateY(0);
+}
+
+/* Every non-primary variant must explicitly clear the gradient image, otherwise
+   it inherits the primary background from the rule above. */
+.ds-btn--ghost,
+.ds-btn--soft,
+.ds-btn--danger-ghost,
+.btn-secondary,
+.btn-icon {
+  background-image: none;
+}
+
+.ds-btn--danger,
+.btn-danger {
+  background-image: var(--ds-grad-rose);
+  border-color: transparent;
+  color: var(--ds-ink-inverse);
+  box-shadow: var(--ds-glow-rose);
+}
+.ds-btn--danger:hover,
+.btn-danger:hover {
+  background-image: var(--ds-grad-rose);
+  filter: brightness(1.07);
+}
+
+.ds-btn--ghost {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+  color: var(--ds-ink-2);
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-btn--ghost:hover {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-line-strong);
+  color: var(--ds-ink);
+}
+
+.ds-btn--soft {
+  background: var(--ds-brand-soft);
+  border-color: var(--ds-brand-soft-line);
+  color: var(--ds-brand-active);
+}
+.ds-btn--soft:hover {
+  background: var(--ds-brand-soft);
+  filter: brightness(0.97);
+}
+
+.ds-btn--danger-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ds-danger);
+}
+.ds-btn--danger-ghost:hover { background: var(--ds-danger-soft); }
+
+.ds-iconbtn {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-iconbtn:hover { border-color: var(--ds-line-strong); }
+
+/* Legacy secondary buttons */
+.btn-secondary {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow-xs);
+}
+
+.btn-success {
+  background-image: var(--ds-grad-mint);
+  border-color: transparent;
+  color: var(--ds-ink-inverse);
+  box-shadow: var(--ds-glow-mint);
+}
+
+.btn-warning {
+  background-image: var(--ds-grad-amber);
+  border-color: transparent;
+  color: var(--ds-ink-on-amber);
+  box-shadow: var(--ds-glow-amber);
+}
+
+/* ============================================================================
+   6. STAT CARDS — colour, per variant
+   Each state owns a wash, a rail and a glow. This is the part that makes a
+   dashboard look alive instead of like a spreadsheet.
+   ========================================================================= */
+.ds-stat {
+  --ds-stat-wash: var(--ds-surface);
+  --ds-stat-accent: var(--ds-line-strong);
+  --ds-stat-glow: var(--ds-shadow-md);
+  --ds-stat-line: var(--ds-line);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(165deg, var(--ds-stat-wash) 0%, var(--ds-surface) 100%) padding-box,
+    linear-gradient(150deg,
+      var(--ds-glass-line) 0%,
+      var(--ds-line) 55%,
+      var(--ds-stat-line) 100%) border-box;
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.ds-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ds-stat-glow);
+  border-color: transparent;
+}
+
+/* Gradient rail instead of a flat 2px bar */
+.ds-stat::before {
+  width: 3px;
+  background-image: var(--ds-stat-accent);
+  background-color: transparent;
+  border-radius: var(--ds-radius-full);
+}
+
+.ds-stat--brand {
+  --ds-stat-line: var(--ds-brand-soft-line);
+
+  --ds-stat-wash: var(--ds-brand-soft);
+  --ds-stat-accent: var(--ds-grad-brand);
+  --ds-stat-glow: var(--ds-glow);
+}
+.ds-stat--success {
+  --ds-stat-line: var(--ds-success-line);
+
+  --ds-stat-wash: var(--ds-success-soft);
+  --ds-stat-accent: var(--ds-grad-mint);
+  --ds-stat-glow: var(--ds-glow-mint);
+}
+.ds-stat--warning {
+  --ds-stat-line: var(--ds-warning-line);
+
+  --ds-stat-wash: var(--ds-warning-soft);
+  --ds-stat-accent: var(--ds-grad-amber);
+  --ds-stat-glow: var(--ds-glow-amber);
+}
+.ds-stat--danger {
+  --ds-stat-line: var(--ds-danger-line);
+
+  --ds-stat-wash: var(--ds-danger-soft);
+  --ds-stat-accent: var(--ds-grad-rose);
+  --ds-stat-glow: var(--ds-glow-rose);
+}
+.ds-stat--info {
+  --ds-stat-line: var(--ds-info-line);
+
+  --ds-stat-wash: var(--ds-info-soft);
+  --ds-stat-accent: var(--ds-grad-cyan);
+  --ds-stat-glow: var(--ds-glow-cyan);
+}
+
+/* Legacy KPI cards (.cards > .card) get the same treatment via a colour cycle,
+   so the dashboard's Business Summary row is not eight identical white boxes. */
+.cards > .card:nth-child(8n+1) { --card-wash: var(--ds-brand-soft);   --card-accent: var(--ds-grad-brand); --card-glow: var(--ds-glow); --card-line: var(--ds-brand-soft-line); }
+.cards > .card:nth-child(8n+2) { --card-wash: var(--ds-success-soft); --card-accent: var(--ds-grad-mint);  --card-glow: var(--ds-glow-mint); }
+.cards > .card:nth-child(8n+3) { --card-wash: var(--ds-info-soft);    --card-accent: var(--ds-grad-cyan);  --card-glow: var(--ds-glow-cyan); }
+.cards > .card:nth-child(8n+4) { --card-wash: var(--ds-danger-soft);  --card-accent: var(--ds-grad-rose);  --card-glow: var(--ds-glow-rose); }
+.cards > .card:nth-child(8n+5) { --card-wash: var(--ds-warning-soft); --card-accent: var(--ds-grad-amber); --card-glow: var(--ds-glow-amber); }
+.cards > .card:nth-child(8n+6) { --card-wash: var(--ds-violet-soft);  --card-accent: var(--ds-grad-violet);--card-glow: var(--ds-glow-violet); }
+.cards > .card:nth-child(8n+7) { --card-wash: var(--ds-brand-soft);   --card-accent: var(--ds-grad-violet);--card-glow: var(--ds-glow-violet); }
+.cards > .card:nth-child(8n+8) { --card-wash: var(--ds-success-soft); --card-accent: var(--ds-grad-cyan);  --card-glow: var(--ds-glow-cyan); }
+
+.cards > .card {
+  /* Two layers so the gradient hairline survives: wash in the padding box,
+     border ramp in the border box. */
+  background:
+    linear-gradient(165deg, var(--card-wash, var(--ds-surface)) 0%, var(--ds-surface) 100%) padding-box,
+    linear-gradient(150deg,
+      var(--ds-glass-line) 0%,
+      var(--ds-line) 55%,
+      var(--card-line, var(--ds-brand-soft-line)) 100%) border-box;
+}
+
+.cards > .card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: var(--ds-radius-full);
+  background-image: var(--card-accent, var(--ds-line-strong));
+  background-color: transparent;
+}
+
+.cards > .card:hover { box-shadow: var(--card-glow, var(--ds-shadow-md)); }
+
+/* Icon chips become gradient tiles */
+.card-icon {
+  background-image: var(--card-accent, var(--ds-grad-brand)) !important;
+  background-color: transparent !important;
+  color: var(--ds-ink-inverse) !important;
+  box-shadow: var(--card-glow, var(--ds-glow));
+  border-radius: var(--ds-radius);
+}
+
+.card-icon.blue   { background-image: var(--ds-grad-brand)  !important; }
+.card-icon.green  { background-image: var(--ds-grad-mint)   !important; }
+.card-icon.orange { background-image: var(--ds-grad-amber)  !important; }
+.card-icon.red    { background-image: var(--ds-grad-rose)   !important; }
+.card-icon.cyan   { background-image: var(--ds-grad-cyan)   !important; }
+.card-icon.purple { background-image: var(--ds-grad-violet) !important; }
+
+/* ============================================================================
+   7. TABLES — the brand band, enforced
+   ========================================================================= */
+/* This product grew 26 pages of hand-rolled tables before the design system
+   existed, and they hard-code the old navy header band in three separate ways:
+
+     1. page-level <style>   .ad-table th { background:#1e3a5f; color:#fff }
+     2. inline attributes    <tr style="background:#1e3a5f"> + <th style="color:#fff">
+     3. JS-built rows        totRow.style.cssText = 'background:#1e3a5f;color:#fff'
+
+   (1) is a class selector, so it outranks a plain `table th` on specificity
+   regardless of which sheet loads last. (2) and (3) are inline declarations,
+   which beat every stylesheet rule except one marked !important.
+
+   skin.css is the final sheet in the cascade, so this is the one place where
+   claiming these properties with !important is the correct tool rather than a
+   hack: it makes the header band impossible to override from a page, whether
+   that page exists today or is written next month. The page markup has been
+   cleaned up as well — this block is the guarantee, not the crutch. */
+
+.table-box {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ---- 7.1 Header band ----------------------------------------------------
+   `table th` covers every legacy page. `table thead td` covers the handful of
+   tables that put <td> in their head row. No <th> exists inside any tbody in
+   this codebase, so a global `th` claim cannot hit a row header. */
+table th,
+table thead td,
+.table-box thead th,
+.ds-table thead th {
+  background-color: transparent !important;
+  /* Gloss over the band — two layers so the sheen can be toned down in dark
+     mode without redefining the band gradient itself. */
+  background-image: var(--ds-table-head-sheen), var(--ds-grad-table-head) !important;
+  color: var(--ds-brand-active) !important;
+  /* A 2px brand rule rather than a hairline: it is what makes the band read as
+     a deliberate header instead of a slightly tinted strip. */
+  border-bottom: 2px solid var(--ds-table-head-rule) !important;
+  border-top: none !important;
+  font-weight: var(--ds-weight-bold) !important;
+  letter-spacing: 0.06em;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* The old markup painted the band on the <tr>. Neutralise it so the gradient
+   on the cells is the only thing that ever paints. */
+table thead tr,
+.table-box thead tr,
+.ds-table thead tr {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ---- 7.2 Sort links ----------------------------------------------------
+   theme.css has `th a { color:#fff }` (0,0,2) and pages add their own
+   `.sort-th a { color:#fff }` (0,1,2). Both have to lose. */
+table th a,
+table thead td a,
+.table-box thead th a,
+.ds-table thead th a,
+th a {
+  color: inherit !important;
+  text-decoration: none;
+  font-weight: inherit;
+}
+
+table th a:hover,
+table th a:focus,
+th a:hover,
+th a:focus { color: var(--ds-brand) !important; }
+
+table th a:hover i,
+table th a:focus i { color: var(--ds-brand) !important; opacity: 1; }
+table th i { color: inherit; opacity: 0.72; }
+
+/* The active sort column gets a filled brand chip instead of a grey chevron. */
+table th a .fa-sort,
+table th a .fa-sort-up,
+table th a .fa-sort-down,
+table th a .bi-caret-up-fill,
+table th a .bi-caret-down-fill {
+  color: var(--ds-brand) !important;
+  opacity: 1;
+}
+
+/* ---- 7.3 Body ----------------------------------------------------------
+   Deliberately NOT !important: legacy pages colour individual rows to signal
+   expiry, suspension or a failed payment, and those state colours must keep
+   winning over the zebra. */
+table tbody tr:nth-child(even) > td,
+.table-box tbody tr:nth-child(even) td,
+.ds-table tbody tr:nth-child(even) td {
+  background-color: var(--ds-surface-2);
+}
+
+/* Hover: a brand wash plus a leading accent bar, so the eye tracks the row
+   all the way across a wide table. */
+table tbody tr:hover > td,
+.table-box tbody tr:hover td,
+.ds-table tbody tr:hover td {
+  background-color: var(--ds-table-hover);
+  color: var(--ds-ink);
+}
+
+table tbody tr:hover > td:first-child,
+.table-box tbody tr:hover td:first-child,
+.ds-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--ds-brand);
+}
+
+/* ---- 7.4 Totals row ----------------------------------------------------
+   Totals used to be a navy band built in JS. Now they are a quiet brand tint
+   with a heavier top rule, which reads as a summary instead of a second
+   header. */
+table tfoot td,
+.table-box tfoot td,
+.ds-table tfoot td {
+  background-color: var(--ds-brand-soft);
+  color: var(--ds-brand-active);
+  font-weight: var(--ds-weight-bold);
+  border-top: 2px solid var(--ds-brand-soft-line);
+}
+
+/* A tbody row flagged as a total (user_graph builds one) matches tfoot. */
+table tbody tr.is-total > td,
+.table-box tbody tr.is-total td {
+  background-color: var(--ds-brand-soft);
+  color: var(--ds-brand-active);
+  font-weight: var(--ds-weight-bold);
+  border-top: 2px solid var(--ds-brand-soft-line);
+}
+
+/* Selected row */
+.table-box tbody tr.is-selected td,
+.ds-table tbody tr.is-selected td {
+  background-color: var(--ds-table-hover);
+  box-shadow: inset 0 1px 0 var(--ds-brand-soft-line),
+              inset 0 -1px 0 var(--ds-brand-soft-line);
+}
+
+/* Numeric cells keep mono but pick up ink weight */
+.table-box tbody td.is-num,
+.ds-table tbody td.is-num { color: var(--ds-ink); }
+
+/* Sticky header must sit above the zebra. Position itself is set by the
+   `.ds-table` component; legacy wrappers are left alone so no header starts
+   floating over page content. */
+.table-box thead th,
+.ds-table thead th {
+  z-index: 2;
+}
+
+/* Empty state. The bare `td.ds-table-empty` matters: pages that use a plain
+   <table> outside .table-box (the dashboard does) still need it. */
+.table-box tbody td.ds-table-empty,
+.ds-table tbody td.ds-table-empty,
+td.ds-table-empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--ds-ink-3);
+  background: transparent;
+}
+
+/* Dark mode needs no separate table block any more: every colour above is a
+   token, and the !important claims are theme-agnostic. The tokens.css dark
+   block supplies the dark band, dark rule and dark hover wash. */
+
+/* ============================================================================
+   8. BADGES
+   ========================================================================= */
+.ds-badge,
+.badge {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.ds-badge--brand,
+.badge.active {
+  background-image: var(--ds-grad-brand);
+  background-color: transparent;
+  color: var(--ds-brand-ink);
+  box-shadow: var(--ds-glow);
+}
+
+.ds-badge--success,
+.badge.online,
+.badge-success {
+  background-image: var(--ds-grad-mint);
+  background-color: transparent;
+  color: var(--ds-ink-inverse);
+}
+
+.ds-badge--danger,
+.badge.expired,
+.badge-danger,
+.badge-open {
+  background-image: var(--ds-grad-rose);
+  background-color: transparent;
+  color: var(--ds-ink-inverse);
+}
+
+.ds-badge--warning,
+.badge.locked,
+.badge-warning,
+.badge-progress {
+  background-image: var(--ds-grad-amber);
+  background-color: transparent;
+  color: var(--ds-ink-on-amber);
+}
+
+.ds-badge--info,
+.badge-info {
+  background-image: var(--ds-grad-cyan);
+  background-color: transparent;
+  color: var(--ds-ink-on-cyan);
+}
+
+.ds-badge--violet {
+  background-image: var(--ds-grad-violet);
+  background-color: transparent;
+  color: var(--ds-ink-inverse);
+}
+
+/* Neutral badges stay neutral — not every chip should shout */
+.ds-badge:not([class*="--"]),
+.badge.offline,
+.badge-closed,
+.badge.default {
+  background-image: none;
+  background-color: var(--ds-surface-3);
+  color: var(--ds-ink-2);
+}
+
+/* The live dot pulses */
+.ds-badge--live .ds-badge__dot { animation: ds-pulse 1.8s var(--ds-ease) infinite; }
+
+@keyframes ds-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Priority chips */
+.priority-high   { background-image: var(--ds-grad-rose);  color: var(--ds-ink-inverse); }
+.priority-medium { background-image: var(--ds-grad-amber); color: var(--ds-ink-on-amber); }
+.priority-low    { background-image: var(--ds-grad-mint);  color: var(--ds-ink-inverse); }
+
+/* ============================================================================
+   9. FORM CONTROLS
+   ========================================================================= */
+.ds-input,
+.ds-select,
+.ds-textarea,
+.ds-inputgroup,
+.topbar-search-input {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  box-shadow: var(--ds-shadow-xs);
+}
+
+.ds-input:focus,
+.ds-select:focus,
+.ds-textarea:focus,
+.ds-inputgroup:focus-within,
+.topbar-search-input:focus {
+  border-color: var(--ds-brand);
+  box-shadow: var(--ds-ring), var(--ds-shadow-xs);
+  background: var(--ds-surface);
+}
+
+.ds-label { color: var(--ds-ink-2); font-weight: var(--ds-weight-bold); }
+
+/* Switch / checkbox accent */
+.ds-check input:checked,
+.ds-switch input:checked { accent-color: var(--ds-brand); }
+
+/* theme.css carries a blunt `input { background: … !important }` for the legacy
+   forms. Because !important outranks the component's own :checked rule no
+   matter how specific it is, every .ds-switch rendered with a pale, off-looking
+   track even when it was on — the knob moved, the colour never did. Re-assert
+   the switch surfaces here, in the layer that loads last, with equal weight. */
+.ds-switch input {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-line-strong) !important;
+}
+.ds-switch input:checked,
+.ds-switch input:checked:hover,
+.ds-switch input:checked:focus {
+  background: var(--ds-brand) !important;
+  border-color: var(--ds-brand) !important;
+}
+.ds-switch input::after { background: var(--ds-surface) !important; }
+
+/* Segmented control active pill */
+.ds-segmented__item.is-active,
+.ds-segmented .is-active {
+  background: var(--ds-grad-brand);
+  background-color: transparent;
+  color: var(--ds-brand-ink);
+  box-shadow: var(--ds-glow);
+}
+
+/* ============================================================================
+   10. TYPOGRAPHY ACCENTS
+   ========================================================================= */
+/* Page title carries the brand ramp. Capped at 2xl so it stays readable. */
+.ds-page-title {
+  background-image: var(--ds-grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* If background-clip:text is unsupported the title would vanish — guard it. */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .ds-page-title {
+    background-image: none;
+    color: var(--ds-ink);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+.ds-eyebrow {
+  color: var(--ds-brand);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* ============================================================================
+   11. PROGRESS, TABS, PAGINATION, AVATARS
+   ========================================================================= */
+.ds-progress {
+  background: var(--ds-surface-3);
+  border-radius: var(--ds-radius-full);
+  overflow: hidden;
+}
+
+.ds-progress__bar {
+  background-image: var(--ds-grad-brand);
+  border-radius: var(--ds-radius-full);
+  box-shadow: var(--ds-glow);
+}
+.ds-progress--success .ds-progress__bar { background-image: var(--ds-grad-mint);  box-shadow: var(--ds-glow-mint); }
+.ds-progress--warning .ds-progress__bar { background-image: var(--ds-grad-amber); box-shadow: var(--ds-glow-amber); }
+.ds-progress--danger  .ds-progress__bar { background-image: var(--ds-grad-rose);  box-shadow: var(--ds-glow-rose); }
+
+.ds-tabs__item.is-active::after {
+  background-image: var(--ds-grad-brand);
+  height: 2px;
+  border-radius: var(--ds-radius-full);
+}
+
+.ds-pagination__item.is-active {
+  background-image: var(--ds-grad-brand);
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ds-brand-ink);
+  box-shadow: var(--ds-glow);
+}
+
+.ds-avatar,
+.profile-avatar,
+.sri-avatar {
+  background-image: var(--ds-grad-brand);
+  background-color: transparent;
+  color: var(--ds-brand-ink);
+  box-shadow: var(--ds-glow);
+}
+
+.sri-avatar.offline {
+  background-image: none;
+  background-color: var(--ds-surface-3);
+  color: var(--ds-ink-3);
+  box-shadow: none;
+}
+
+/* ============================================================================
+   12. OVERLAYS — dropdowns, modals, toasts
+   ========================================================================= */
+.profile-dropdown,
+.search-results,
+.ds-menu,
+.ds-modal__panel,
+.ds-toast {
+  background: var(--ds-surface);
+  border: 1px solid transparent;
+  background-image:
+    linear-gradient(var(--ds-surface), var(--ds-surface)),
+    linear-gradient(150deg, var(--ds-glass-line), var(--ds-line) 55%, var(--ds-brand-soft-line));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--ds-shadow-lg);
+}
+
+.pd-header {
+  background-image: var(--ds-grad-brand-soft);
+  border-bottom: 1px solid var(--ds-brand-soft-line);
+}
+
+/* ============================================================================
+   13. DARK MODE TUNING
+   The gradients above already carry; dark just needs more glow and less frost.
+   ========================================================================= */
+body.dark .ds-card,
+body.dark .card,
+body.dark .ds-toolbar,
+body.dark .table-box {
+  background:
+    linear-gradient(180deg, var(--ds-surface) 0%, var(--ds-glass) 100%) padding-box,
+    linear-gradient(150deg,
+      var(--ds-glass-line) 0%,
+      var(--ds-line) 45%,
+      var(--ds-line) 65%,
+      var(--ds-brand-soft-line) 100%) border-box;
+  box-shadow: var(--ds-shadow-sm);
+}
+
+body.dark .ds-card::after,
+body.dark .card::after {
+  background: var(--ds-grad-sheen);
+}
+
+body.dark .sb-link:hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+
+body.dark .ds-btn--ghost,
+body.dark .btn-secondary {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-line);
+  color: var(--ds-ink-2);
+}
+
+body.dark .table-box tbody tr:nth-child(even) td,
+body.dark .ds-table tbody tr:nth-child(even) td {
+  background: var(--ds-surface-2);
+}
+
+body.dark .table-box tbody tr:hover td,
+body.dark .ds-table tbody tr:hover td {
+  background: var(--ds-brand-soft);
+}
+
+/* Neon edges read better with a hair more contrast on the border */
+body.dark .maintopbar,
+body.dark .novsidebar {
+  border-color: var(--ds-line) !important;
+}
+
+/* ============================================================================
+   14. MOTION
+   ========================================================================= */
+.ds-card,
+.card,
+.ds-stat,
+.btn,
+.ds-btn {
+  transition: transform var(--ds-dur) var(--ds-ease),
+              box-shadow var(--ds-dur) var(--ds-ease),
+              border-color var(--ds-dur) var(--ds-ease),
+              filter var(--ds-dur-fast) var(--ds-ease),
+              background-color var(--ds-dur) var(--ds-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-card:hover,
+  .card:hover,
+  .ds-stat:hover,
+  .btn:hover,
+  .ds-btn:hover { transform: none !important; }
+
+  .ds-badge--live .ds-badge__dot { animation: none !important; }
+}
+
+/* ============================================================================
+   15. PERFORMANCE GUARD
+   Blur on fixed-position chrome during scroll is the one thing that can make a
+   low-end handset feel sluggish. Disable it where it hurts, keep the colour.
+   ========================================================================= */
+@media (max-width: 1024px) {
+  .maintopbar,
+  .page-title-bar,
+  .novsidebar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--ds-surface) !important;
+  }
+}
+
+/* Print: no glass, no gradients, just ink on paper */
+@media print {
+  .layout {
+    background-image: none !important;
+    background-color: #fff !important;
+  }
+  .ds-card, .card, .table-box, .ds-toolbar {
+    background: #fff !important;
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+  }
+  .ds-page-title {
+    background-image: none !important;
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+  }
+  .sb-link.active, .ds-badge, .badge {
+    background-image: none !important;
+    background-color: #eee !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+}

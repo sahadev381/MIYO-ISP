@@ -1,0 +1,18 @@
+/* ============================================================================
+   ISP SYSTEM — DESIGN SYSTEM :: BUNDLE
+   ----------------------------------------------------------------------------
+   Convenience entry point for anyone who wants a single request.
+
+   NOTE: header.php links the seven files directly instead of importing this
+   bundle. @import serialises downloads — seven sequential round-trips instead
+   of seven parallel ones — which matters on the slow links this panel is used
+   over. Prefer the individual <link> tags in production.
+   ========================================================================= */
+
+@import url("tokens.css");
+@import url("base.css");
+@import url("shell.css");
+@import url("layout.css");
+@import url("components.css");
+@import url("utilities.css");
+@import url("skin.css");

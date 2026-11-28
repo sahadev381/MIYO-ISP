@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customers — ISP System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+<link rel="stylesheet" href="../../app/assets/css/theme.css">
+<link rel="stylesheet" href="../../app/assets/css/forms.css">
+<link rel="stylesheet" href="../../app/assets/css/media.css">
+
+<link rel="stylesheet" href="../../app/assets/css/ds/tokens.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/base.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/shell.css?v=1">
+<link rel="stylesheet" href="../../app/assets/css/ds/layout.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/components.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/utilities.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/skin.css">
+<link rel="stylesheet" href="../../app/assets/css/ds/classic.css?v=2">
+
+<style>
+/* users.php page-local styles (verbatim) */
+.uf-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+.uf-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.uf-row + .uf-row { margin-top: 10px; }
+.uf-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; min-width: 55px; }
+.uf-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none; transition: all 0.15s; white-space: nowrap; }
+.uf-chip:hover { border-color: #3b82f6; color: #2563eb; background: #eff6ff; text-decoration: none; }
+.uf-chip.active { border-color: transparent; color: #fff; font-weight: 600; }
+.uf-chip.active.c-all { background: #64748b; }
+.uf-chip.active.c-online { background: #16a34a; }
+.uf-chip.active.c-offline { background: #94a3b8; }
+.uf-chip.active.c-active { background: #2563eb; }
+.uf-chip.active.c-expired { background: #dc2626; }
+.uf-chip.active.c-inactive { background: #92400e; }
+.uf-select { padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border-color); background: var(--bg-input); color: var(--text-primary); font-size: 12.5px; font-family: var(--font-sans); cursor: pointer; outline: none; min-width: 150px; transition: border-color 0.15s; }
+.uf-search-group { display: flex; align-items: center; gap: 8px; margin: 0; flex: 0 0 auto; max-width: 100%; min-width: 0; }
+.uf-topsearch { flex: 0 1 280px; width: 280px; max-width: 280px; min-width: 140px; }
+.uf-topsearch .topbar-search-input { height: 34px; }
+.uf-search-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 15px; border-radius: 8px; border: none; background: #2563eb; color: #fff; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; transition: filter 0.15s, transform 0.05s; }
+.uf-search-btn:hover { filter: brightness(0.92); }
+.uf-dropdown { position: relative; display: inline-block; }
+.uf-drop-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit; white-space: nowrap; }
+.uf-drop-btn:hover { border-color: #3b82f6; color: #2563eb; background: #eff6ff; }
+.uf-drop-btn.uf-drop-active { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+.uf-drop-panel { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 200px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 8px 30px rgba(15,23,42,0.15); z-index: 9998; overflow: hidden; }
+.uf-dropdown.open .uf-drop-panel { display: block; }
+.uf-drop-header { padding: 10px 14px 8px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 6px; }
+.uf-drop-item { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 13px; color: #475569; text-decoration: none; cursor: pointer; border-bottom: 1px solid #f8fafc; transition: background 0.12s; }
+.uf-drop-item:hover { background: #f0f7ff; color: #1e293b; text-decoration: none; }
+.uf-drop-item.selected { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+.uf-drop-check { width: 16px; font-size: 12px; color: #2563eb; font-weight: 700; flex-shrink: 0; }
+.sort-th { white-space: nowrap; }
+.sort-th a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+.sort-th a:hover { color: var(--ds-brand); }
+tr.row-expired td { background: rgba(239,68,68,0.04) !important; }
+tr.row-inactive td { background: rgba(100,116,139,0.05) !important; }
+.act-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; text-decoration: none; font-size: 12px; transition: all 0.15s; border: none; cursor: pointer; }
+.act-edit { background: #f0fdf4; color: #16a34a; }
+.act-view { background: #eff6ff; color: #2563eb; }
+.act-fup { background: #f0f9ff; color: #0891b2; }
+.act-delete { background: #fff1f2; color: #dc2626; }
+.exp-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.hidden-col { display: none !important; }
+</style>
+</head>
+<body>
+<div class="ds-backdrop" aria-hidden="true"></div>
+
+<div class="layout">
+<div class="novsidebar">
+<div id="sidebar1" class="sidebar">
+    <div class="sb-logo"><div class="sb-logo-fallback"><i class="fa fa-tower-broadcast"></i><span>ISP System</span></div></div>
+    <div class="sb-nav">
+    <ul style="list-style:none;padding:0;margin:0;">
+        <li class="sb-item"><a href="#" class="sb-link"><i class="fa fa-gauge-high sb-icon"></i><span class="sb-label">Dashboard</span></a></li>
+        <li class="sb-section-label">Operations</li>
+        <li class="sb-item open" data-sb-group="customers" data-sb-active="1">
+            <div class="sb-link" data-tip="Customers"><i class="fa fa-users sb-icon"></i><span class="sb-label">Customers</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-chart-pie sb-sub-icon"></i> Overview</a></li>
+                <li><a href="#" class="sb-sub-link active"><i class="fa fa-list sb-sub-icon"></i> User List</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-user-plus sb-sub-icon"></i> Add Customer</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-tags sb-sub-icon"></i> Customer Types</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-file-import sb-sub-icon"></i> Import CSV</a></li>
+            </ul>
+        </li>
+        <li class="sb-item" data-sb-group="finances" data-sb-active="0">
+            <div class="sb-link" data-tip="Finances"><i class="fa fa-credit-card sb-icon"></i><span class="sb-label">Finances</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-gauge-high sb-sub-icon"></i> Dashboard</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-file-invoice sb-sub-icon"></i> Invoices</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-calendar-check sb-sub-icon"></i> Collection</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-wallet sb-sub-icon"></i> Balances</a></li>
+            </ul>
+        </li>
+        <li class="sb-item"><a href="#" class="sb-link" data-tip="Cashdesk"><i class="fa fa-cash-register sb-icon"></i><span class="sb-label">Cashdesk</span></a></li>
+        <li class="sb-item" data-sb-group="tickets" data-sb-active="0">
+            <div class="sb-link" data-tip="Tickets"><i class="fa fa-headset sb-icon"></i><span class="sb-label">Tickets</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-gauge-high sb-sub-icon"></i> Ticket Dashboard</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-list sb-sub-icon"></i> Ticket List</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-user-check sb-sub-icon"></i> My Tickets</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-inbox sb-sub-icon"></i> Unassigned</a></li>
+            </ul>
+        </li>
+        <li class="sb-item"><a href="#" class="sb-link" data-tip="Online Users"><i class="fa fa-signal sb-icon"></i><span class="sb-label">Online Users</span></a></li>
+        <li class="sb-item"><a href="#" class="sb-link" data-tip="Fair Usage Policy"><i class="fa fa-arrows-left-right sb-icon"></i><span class="sb-label">Fair Usage Policy</span></a></li>
+        <li class="sb-section-label">Infrastructure</li>
+        <li class="sb-item" data-sb-group="network" data-sb-active="0">
+            <div class="sb-link" data-tip="Network"><i class="fa fa-network-wired sb-icon"></i><span class="sb-label">Network</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-server sb-sub-icon"></i> NAS / Routers</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-tower-cell sb-sub-icon"></i> OLTs</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-code-branch sb-sub-icon"></i> Splitters</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-map-location-dot sb-sub-icon"></i> Fiber Map</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-network-wired sb-sub-icon"></i> IP Management</a></li>
+            </ul>
+        </li>
+        <li class="sb-item" data-sb-group="inventory" data-sb-active="0">
+            <div class="sb-link" data-tip="Inventory"><i class="fa fa-boxes-stacked sb-icon"></i><span class="sb-label">Inventory</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-gauge-high sb-sub-icon"></i> Inventory Dashboard</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-list sb-sub-icon"></i> Stock List</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-tags sb-sub-icon"></i> Products</a></li>
+            </ul>
+        </li>
+        <li class="sb-section-label">Insights</li>
+        <li class="sb-item" data-sb-group="reports" data-sb-active="0">
+            <div class="sb-link" data-tip="Reports"><i class="fa fa-chart-bar sb-icon"></i><span class="sb-label">Reports</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-user-xmark sb-sub-icon"></i> Expired Users</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-clock sb-sub-icon"></i> Expiring Users</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-user-plus sb-sub-icon"></i> New Users</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-wifi sb-sub-icon"></i> Active Users</a></li>
+            </ul>
+        </li>
+        <li class="sb-item" data-sb-group="logs" data-sb-active="0">
+            <div class="sb-link" data-tip="Logs"><i class="fa fa-scroll sb-icon"></i><span class="sb-label">Logs</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-shield sb-sub-icon"></i> Auth Logs</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-clock-rotate-left sb-sub-icon"></i> Activity Logs</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-terminal sb-sub-icon"></i> RADIUS Logs</a></li>
+            </ul>
+        </li>
+        <li class="sb-section-label">Administration</li>
+        <li class="sb-item" data-sb-group="settings" data-sb-active="0">
+            <div class="sb-link" data-tip="Settings"><i class="fa fa-sliders sb-icon"></i><span class="sb-label">Settings</span><i class="fa fa-chevron-down sb-chevron"></i></div>
+            <ul class="sb-sub">
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-users-gear sb-sub-icon"></i> Admin Users</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-list-check sb-sub-icon"></i> Plans</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-gear sb-sub-icon"></i> System Config</a></li>
+                <li><a href="#" class="sb-sub-link"><i class="fa fa-swatchbook sb-sub-icon"></i> Design System</a></li>
+            </ul>
+        </li>
+        <li><hr class="sb-divider"></li>
+        <li class="sb-item"><a href="#" class="sb-link sb-logout" data-tip="Logout"><i class="fa fa-right-from-bracket sb-icon"></i><span class="sb-label">Logout</span></a></li>
+    </ul>
+    </div>
+</div>
+</div>
+
+<div class="maintopbar" id="mainTopbar">
+    <div class="maintopbar-left">
+        <button type="button" id="sidebarToggle" class="icon-btn" aria-label="Toggle navigation"><i class="fa fa-bars"></i></button>
+        <div class="pt-block"><div class="pt-title">Customers</div></div>
+    </div>
+    <div class="maintopbar-center">
+        <div class="topbar-search" id="topbarSearchWrap">
+            <i class="fa fa-magnifying-glass topbar-search-icon"></i>
+            <input id="topbarQ" type="search" class="topbar-search-input" placeholder="Search customer by name, phone, username…" aria-label="Search customers">
+            <div class="search-results" id="searchDrop"></div>
+        </div>
+    </div>
+    <div class="maintopbar-right">
+        <a href="#" class="btn btn-primary topbar-cta"><i class="fa fa-user-plus"></i><span class="topbar-cta-label">New customer</span></a>
+        <a href="#" class="ticket-bell has-ticket"><i class="fa fa-bell"></i><span class="badge">12</span></a>
+        <button type="button" id="themeBtn" class="icon-btn" title="Toggle theme"><i class="fa fa-moon" id="themeIcon"></i></button>
+        <div class="profile-container" id="profileBtn" role="button" tabindex="0">
+            <div class="profile-avatar">A</div><span class="profile-name">admin</span>
+            <i class="fa fa-chevron-down profile-chevron"></i>
+            <div class="profile-dropdown" id="profileMenu">
+                <div class="pd-header"><div class="pd-name">admin</div><div class="pd-role">SUPERADMIN · All Branches</div></div>
+                <a href="#"><i class="fa fa-key" style="color:var(--ds-violet);width:15px;"></i> Change password</a>
+                <div class="pd-divider"></div>
+                <a href="#" class="pd-danger"><i class="fa fa-right-from-bracket" style="width:15px;"></i> Sign out</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="main" role="main">
+
+<div class="uf-bar">
+  <div class="uf-row" style="gap:8px;flex-wrap:wrap;">
+    <form method="get" class="uf-search-group">
+      <div class="topbar-search uf-topsearch">
+        <i class="fa fa-magnifying-glass topbar-search-icon"></i>
+        <input type="text" name="q" class="topbar-search-input" placeholder="Search customer by name, phone, username…" aria-label="Search customers">
+      </div>
+      <button type="submit" class="uf-search-btn" title="Search"><i class="fa fa-magnifying-glass"></i> Search</button>
+    </form>
+    <div class="uf-dropdown" id="onlineDrop">
+      <button class="uf-drop-btn"><i class="fa fa-signal" style="color:#16a34a;"></i> Connection <i class="fa fa-chevron-down" style="font-size:9px;margin-left:2px;"></i></button>
+    </div>
+    <div class="uf-dropdown" id="statusDrop">
+      <button class="uf-drop-btn uf-drop-active"><i class="fa fa-user-gear" style="color:#fff;"></i> ✅ Active <i class="fa fa-chevron-down" style="font-size:9px;margin-left:2px;"></i></button>
+    </div>
+    <div class="uf-dropdown" id="expiryDrop">
+      <button class="uf-drop-btn"><i class="fa fa-calendar-days" style="color:#c2410c;"></i> Expiry <i class="fa fa-chevron-down" style="font-size:9px;margin-left:2px;"></i></button>
+    </div>
+    <a href="#" class="uf-chip active c-active">Active</a>
+    <a href="#" class="uf-chip">Expired</a>
+    <a href="#" class="uf-chip">Inactive</a>
+    <a href="#" class="uf-clear"><i class="fa fa-filter-circle-xmark"></i> Clear All</a>
+    <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted);">
+      <i class="fa fa-users" style="color:#94a3b8;"></i>
+      <strong style="color:var(--text-primary);">1,284</strong> customers
+      <span class="uf-flag">filtered</span>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <form method="get" style="display:flex;align-items:center;gap:5px;margin:0;">
+        <select name="per_page" class="uf-select" style="min-width:110px;"><option>25 / page</option></select>
+      </form>
+      <div class="uf-dropdown" id="colDrop" style="position:relative;">
+        <button class="uf-drop-btn" style="background:var(--bg-card);color:var(--text-secondary);">
+          <i class="fa fa-table-columns" style="color:#64748b;"></i> Columns <i class="fa fa-chevron-down" style="font-size:9px;margin-left:2px;"></i>
+        </button>
+      </div>
+      <button type="button" id="bulkTopBtn" class="btn btn-secondary">
+        <i class="fa fa-layer-group"></i><span id="bulkTopLabel">Bulk Edit</span><span id="bulkBadge" class="uf-badge"></span>
+      </button>
+      <a href="user_add.php" class="btn btn-primary"><i class="fa fa-user-plus"></i> Add Customer</a>
+    </div>
+  </div>
+</div>
+
+<div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);">
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+<thead>
+<tr>
+    <th style="padding:11px 6px;text-align:center;width:34px;"><input type="checkbox" style="width:15px;height:15px;"></th>
+    <th style="padding:11px 10px;text-align:center;font-size:11px;font-weight:700;width:36px"><i class="fa fa-wifi"></i></th>
+    <th class="sort-th id" style="padding:11px 12px;text-align:left;"><a href="#">ID<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th username" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-user" style="margin-right:4px;"></i>Username<i class="fa fa-sort-up" style="color:#60a5fa;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th full_name" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-person" style="margin-right:4px;"></i>Full Name<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th user_code" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-barcode" style="margin-right:4px;"></i>Code<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th phone" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-phone" style="margin-right:4px;"></i>Phone<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th address" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-location-dot" style="margin-right:4px;"></i>Address<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th plan" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-wifi" style="margin-right:4px;"></i>Package<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th ctype" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-tags" style="margin-right:4px;"></i>Type<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th branch" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-sitemap" style="margin-right:4px;"></i>Branch<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th expiry" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-calendar" style="margin-right:4px;"></i>Expiry<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th class="sort-th created" style="padding:11px 12px;text-align:left;"><a href="#"><i class="fa fa-calendar-plus" style="margin-right:4px;"></i>Joined<i class="fa fa-sort" style="opacity:0.3;font-size:10px;margin-left:3px;"></i></a></th>
+    <th style="padding:11px 12px;text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr><td style="padding:9px 6px;text-align:center;"><input type="checkbox" style="width:15px;height:15px;"></td><td style="text-align:center;color:#16a34a;"><i class="fa fa-circle" style="font-size:8px;"></i></td><td>1</td><td><strong>ram.sharma</strong></td><td>Ram Sharma</td><td>NP-0001</td><td>9801234567</td><td>Kathmandu-10</td><td>Home 10 Mbps</td><td><span class="exp-badge" style="background:#dbeafe;color:#1d4ed8;">Home</span></td><td>Main</td><td>2025-12-14</td><td>2024-03-02</td><td style="text-align:center;white-space:nowrap;"><a href="#" class="act-btn act-view"><i class="fa fa-eye"></i></a> <a href="#" class="act-btn act-edit"><i class="fa fa-pen"></i></a> <a href="#" class="act-btn act-fup"><i class="fa fa-gauge"></i></a> <a href="#" class="act-btn act-delete"><i class="fa fa-trash"></i></a></td></tr>
+<tr><td style="padding:9px 6px;text-align:center;"><input type="checkbox" style="width:15px;height:15px;"></td><td style="text-align:center;color:#94a3b8;"><i class="fa fa-circle" style="font-size:8px;"></i></td><td>2</td><td><strong>sita.thapa</strong></td><td>Sita Thapa</td><td>NP-0002</td><td>9812345678</td><td>Bhaktapur-4</td><td>Home 5 Mbps</td><td><span class="exp-badge" style="background:#dcfce7;color:#15803d;">Home</span></td><td>Main</td><td>2025-11-30</td><td>2024-04-19</td><td style="text-align:center;white-space:nowrap;"><a href="#" class="act-btn act-view"><i class="fa fa-eye"></i></a> <a href="#" class="act-btn act-edit"><i class="fa fa-pen"></i></a> <a href="#" class="act-btn act-fup"><i class="fa fa-gauge"></i></a> <a href="#" class="act-btn act-delete"><i class="fa fa-trash"></i></a></td></tr>
+<tr class="row-expired"><td style="padding:9px 6px;text-align:center;"><input type="checkbox" style="width:15px;height:15px;"></td><td style="text-align:center;color:#94a3b8;"><i class="fa fa-circle" style="font-size:8px;"></i></td><td>3</td><td><strong>bikash.rai</strong></td><td>Bikash Rai</td><td>NP-0003</td><td>9823456789</td><td>Lalitpur-2</td><td>Business 20 Mbps</td><td><span class="exp-badge" style="background:#fee2e2;color:#b91c1c;">Business</span></td><td>Branch B</td><td>2025-10-02</td><td>2024-02-11</td><td style="text-align:center;white-space:nowrap;"><a href="#" class="act-btn act-view"><i class="fa fa-eye"></i></a> <a href="#" class="act-btn act-edit"><i class="fa fa-pen"></i></a> <a href="#" class="act-btn act-fup"><i class="fa fa-gauge"></i></a> <a href="#" class="act-btn act-delete"><i class="fa fa-trash"></i></a></td></tr>
+<tr><td style="padding:9px 6px;text-align:center;"><input type="checkbox" style="width:15px;height:15px;"></td><td style="text-align:center;color:#16a34a;"><i class="fa fa-circle" style="font-size:8px;"></i></td><td>4</td><td><strong>maya.gurung</strong></td><td>Maya Gurung</td><td>NP-0004</td><td>9834567890</td><td>Pokhara-8</td><td>Home 10 Mbps</td><td><span class="exp-badge" style="background:#dbeafe;color:#1d4ed8;">Home</span></td><td>Branch C</td><td>2026-01-18</td><td>2024-06-08</td><td style="text-align:center;white-space:nowrap;"><a href="#" class="act-btn act-view"><i class="fa fa-eye"></i></a> <a href="#" class="act-btn act-edit"><i class="fa fa-pen"></i></a> <a href="#" class="act-btn act-fup"><i class="fa fa-gauge"></i></a> <a href="#" class="act-btn act-delete"><i class="fa fa-trash"></i></a></td></tr>
+<tr class="row-inactive"><td style="padding:9px 6px;text-align:center;"><input type="checkbox" style="width:15px;height:15px;"></td><td style="text-align:center;color:#94a3b8;"><i class="fa fa-circle" style="font-size:8px;"></i></td><td>5</td><td><strong>anil.khadka</strong></td><td>Anil Khadka</td><td>NP-0005</td><td>9845678901</td><td>Butwal-3</td><td>Home 5 Mbps</td><td><span class="exp-badge" style="background:#ffedd5;color:#c2410c;">Home</span></td><td>Branch C</td><td>2025-09-05</td><td>2024-08-22</td><td style="text-align:center;white-space:nowrap;"><a href="#" class="act-btn act-view"><i class="fa fa-eye"></i></a> <a href="#" class="act-btn act-edit"><i class="fa fa-pen"></i></a> <a href="#" class="act-btn act-fup"><i class="fa fa-gauge"></i></a> <a href="#" class="act-btn act-delete"><i class="fa fa-trash"></i></a></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>
